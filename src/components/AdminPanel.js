@@ -41,6 +41,11 @@ import {
   resetToDefault,
   bindPinModalHelpers,
   resetPinInputState,
+  getRecoveryInfo,
+  saveRecoveryConfig,
+  generateEmergencyRecoveryKey,
+  checkRecoveryRateLimit,
+  resetAdminPinWithRecovery,
   getSchedules,
   addSchedule,
   updateSchedule,
@@ -105,6 +110,93 @@ export function openAdminPanel(defaultTab = 'apps') {
 }
 
 /**
+ * Beralih antara tampilan Login PIN dan tampilan Lupa PIN / Reset Password
+ * @param {'login' | 'recovery'} viewMode
+ * @param {string} [successMessage]
+ */
+function switchAuthModalView(viewMode = 'login', successMessage = '') {
+  const loginView = document.getElementById('admin-login-view');
+  const recoveryView = document.getElementById('admin-recovery-view');
+  const titleEl = document.getElementById('admin-auth-modal-title');
+  const authErrEl = document.getElementById('admin-auth-error');
+  const authSuccessEl = document.getElementById('admin-auth-success');
+  const recErrEl = document.getElementById('admin-recovery-error');
+
+  if (viewMode === 'recovery') {
+    if (loginView) loginView.style.display = 'none';
+    if (recoveryView) recoveryView.style.display = 'block';
+    if (titleEl) titleEl.textContent = 'Reset PIN Administrator';
+
+    const info = getRecoveryInfo();
+    const hintBadge = document.getElementById('recovery-email-hint-badge');
+    if (hintBadge) hintBadge.textContent = info.emailHint;
+
+    const credInput = document.getElementById('recovery-credential-input');
+    const confirmInput = document.getElementById('recovery-confirm-pin-input');
+    if (credInput) credInput.value = '';
+    if (confirmInput) {
+      confirmInput.value = '';
+      confirmInput.type = 'password';
+    }
+    resetPinInputState('recovery-new-pin-input', 'toggle-recovery-pin-visibility');
+
+    const recRate = checkRecoveryRateLimit();
+    if (recErrEl) {
+      if (recRate.isLocked) {
+        recErrEl.textContent = `🔒 Pemulihan ditangguhkan sementara! Silakan tunggu ${recRate.remainingSeconds} detik.`;
+        recErrEl.style.display = 'block';
+      } else {
+        recErrEl.style.display = 'none';
+        recErrEl.textContent = '';
+      }
+    }
+  } else {
+    if (loginView) loginView.style.display = 'block';
+    if (recoveryView) recoveryView.style.display = 'none';
+    if (titleEl) titleEl.textContent = 'Akses Administrator';
+
+    const rateLimit = checkRateLimit();
+    if (authErrEl) {
+      if (rateLimit.isLocked) {
+        authErrEl.textContent = `🔒 Akses ditangguhkan! Terlalu banyak percobaan salah. Silakan tunggu ${rateLimit.remainingSeconds} detik.`;
+        authErrEl.style.display = 'block';
+      } else {
+        authErrEl.style.display = 'none';
+        authErrEl.textContent = '';
+      }
+    }
+
+    if (authSuccessEl) {
+      if (successMessage) {
+        authSuccessEl.textContent = successMessage;
+        authSuccessEl.style.display = 'block';
+      } else {
+        authSuccessEl.style.display = 'none';
+        authSuccessEl.textContent = '';
+      }
+    }
+
+    resetPinInputState('admin-pin-input', 'toggle-admin-pin-visibility');
+  }
+
+  if (typeof window !== 'undefined' && window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+/**
+ * Buka langsung dialog Reset PIN Administrator
+ */
+export function openAdminRecoveryModal() {
+  const modalBackdrop = document.getElementById('admin-auth-modal');
+  if (modalBackdrop) {
+    modalBackdrop.classList.add('open');
+    modalBackdrop.setAttribute('aria-hidden', 'false');
+    switchAuthModalView('recovery');
+  }
+}
+
+/**
  * Tampilkan dialog otentikasi PIN Administrator
  */
 function showAdminAuthModal() {
@@ -112,21 +204,10 @@ function showAdminAuthModal() {
   if (modalBackdrop) {
     modalBackdrop.classList.add('open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
+    switchAuthModalView('login');
+
     const pinInput = document.getElementById('admin-pin-input');
-    const errorEl = document.getElementById('admin-auth-error');
     const rateLimit = checkRateLimit();
-
-    if (errorEl) {
-      if (rateLimit.isLocked) {
-        errorEl.textContent = `🔒 Akses ditangguhkan! Terlalu banyak percobaan salah. Silakan tunggu ${rateLimit.remainingSeconds} detik.`;
-        errorEl.style.display = 'block';
-      } else {
-        errorEl.style.display = 'none';
-        errorEl.textContent = '';
-      }
-    }
-
-    resetPinInputState('admin-pin-input', 'toggle-admin-pin-visibility');
 
     if (pinInput) {
       const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
@@ -1113,15 +1194,59 @@ function renderTabRoleSettings(container) {
 
       <!-- Ubah PIN Admin -->
       <div style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); padding: 1.25rem; margin-bottom: 1.5rem;">
-        <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">Ubah PIN Masuk Admin</h4>
+        <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+          <i data-lucide="key" width="18" height="18" style="color: #10B981;"></i>
+          <span>Ubah PIN Masuk Admin</span>
+        </h4>
         <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 1rem;">
-          PIN standar awal adalah <code>1234</code>. Anda dapat mengubahnya untuk keamanan sistem.
+          PIN standar awal adalah <code>1234</code>. Anda dapat mengubahnya (4–8 digit) untuk keamanan sistem.
         </p>
-        <form id="change-pin-form" style="display: flex; gap: 0.5rem;">
-          <input type="password" id="new-pin-input" class="form-input" placeholder="Masukkan PIN baru (min. 4 digit)" style="flex: 1;" required>
+        <form id="change-pin-form" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+          <input type="password" id="new-pin-input" class="form-input" placeholder="Masukkan PIN baru (min. 4 digit)" inputmode="numeric" pattern="[0-9]*" maxlength="8" style="flex: 1; min-width: 180px;" required>
           <button type="submit" class="btn-primary">
             <i data-lucide="key" width="16" height="16"></i> Simpan PIN
           </button>
+        </form>
+      </div>
+
+      <!-- Pengaturan Pemulihan Lupa PIN (Recovery Key & Email Admin) -->
+      <div style="background-color: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-card); padding: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+          <h4 style="font-weight: 700; margin: 0; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+            <i data-lucide="life-buoy" width="18" height="18" style="color: #F59E0B;"></i>
+            <span>Pemulihan Lupa PIN (Email & Kode Darurat)</span>
+          </h4>
+          <span style="font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.12); color: #059669;">
+            Email Aktif: ${escapeHtml(getRecoveryInfo().emailHint)}
+          </span>
+        </div>
+        <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Digunakan untuk mereset PIN apabila Administrator lupa PIN masuk. Kredensial dienkripsi satu arah dengan <strong>SHA-256</strong>.
+        </p>
+        <form id="admin-recovery-config-form">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 0.875rem;">
+            <div>
+              <label class="form-label" for="cfg-recovery-email">Email Pemulihan Admin Baru</label>
+              <input type="email" id="cfg-recovery-email" class="form-input" placeholder="Contoh: it-busdigit.2@gmail.com">
+            </div>
+            <div>
+              <label class="form-label" for="cfg-recovery-key">Kode Pemulihan Darurat (Min. 6 Karakter)</label>
+              <div style="display: flex; gap: 0.375rem;">
+                <input type="text" id="cfg-recovery-key" class="form-input" placeholder="Contoh: YIQUL-2026" style="flex: 1;">
+                <button type="button" id="btn-generate-recovery-key" class="btn-secondary" title="Buat Kode Acak Aman" style="white-space: nowrap; padding: 0 0.75rem; font-size: 0.75rem;">
+                  🎲 Acak
+                </button>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end;">
+            <button type="button" id="btn-download-recovery-card" class="btn-secondary" style="font-size: 0.8125rem;">
+              <i data-lucide="file-down" width="14" height="14"></i> Unduh Kartu Darurat (.txt)
+            </button>
+            <button type="submit" class="btn-primary" style="background: #059669; font-size: 0.8125rem;">
+              <i data-lucide="shield-check" width="15" height="15"></i> Simpan Kredensial Pemulihan
+            </button>
+          </div>
         </form>
       </div>
 
@@ -1280,6 +1405,67 @@ function renderTabRoleSettings(container) {
         saveAdminPin(newPin);
         alert('PIN Administrator berhasil diperbarui!');
         document.getElementById('new-pin-input').value = '';
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+  }
+
+  // Bind Pengaturan Pemulihan Lupa PIN (Email & Recovery Key)
+  const genRecKeyBtn = document.getElementById('btn-generate-recovery-key');
+  const recKeyInput = document.getElementById('cfg-recovery-key');
+  const recEmailInput = document.getElementById('cfg-recovery-email');
+  const recCfgForm = document.getElementById('admin-recovery-config-form');
+  const dlRecCardBtn = document.getElementById('btn-download-recovery-card');
+
+  if (genRecKeyBtn && recKeyInput) {
+    genRecKeyBtn.addEventListener('click', () => {
+      recKeyInput.value = generateEmergencyRecoveryKey();
+    });
+  }
+
+  if (dlRecCardBtn) {
+    dlRecCardBtn.addEventListener('click', () => {
+      const enteredEmail = recEmailInput?.value.trim() || '(Email aktif terdaftar / bawaan it-busdigit.2@gmail.com)';
+      const enteredKey = recKeyInput?.value.trim() || '(Kode Pemulihan aktif / bawaan YIQUL-2026)';
+      const cardText = [
+        '====================================================',
+        '   KARTU PEMULIHAN DARURAT ADMINISTRATOR PORTAL YIQUL',
+        '   Yayasan Islam Qudwatul Ummah Lebak - Banten',
+        '====================================================',
+        `Tanggal Unduh : ${new Date().toLocaleString('id-ID')}`,
+        `Email Admin   : ${enteredEmail}`,
+        `Recovery Key  : ${enteredKey}`,
+        '',
+        'PETUNJUK PENGGUNAAN SAAT LUPA PIN:',
+        '1. Buka Portal Yiqul -> Klik tombol ikon Admin (Perisai).',
+        '2. Klik "Lupa PIN / Reset Password?".',
+        '3. Masukkan Email Admin atau Recovery Key di atas.',
+        '4. Ketik PIN baru Anda (4-8 digit) lalu klik "Reset & Simpan PIN".',
+        '===================================================='
+      ].join('\r\n');
+
+      const blob = new Blob([cardText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yiqul-kartu-pemulihan-pin-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (recCfgForm) {
+    recCfgForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const recoveryEmail = recEmailInput?.value.trim() || '';
+      const recoveryKey = recKeyInput?.value.trim() || '';
+      try {
+        saveRecoveryConfig({ recoveryEmail, recoveryKey });
+        alert('Kredensial Pemulihan Lupa PIN berhasil diperbarui dan dienkripsi!');
+        renderTabRoleSettings(container);
       } catch (err) {
         alert(err.message);
       }
@@ -1919,6 +2105,83 @@ export function initAdminPanel() {
     eyeToggleId: 'toggle-admin-pin-visibility'
   });
 
+  // Bind Eye Toggle untuk PIN Baru pada Form Lupa PIN (sinkron ke konfirmasi PIN)
+  bindPinModalHelpers({
+    backdropId: 'admin-auth-modal',
+    inputId: 'recovery-new-pin-input',
+    eyeToggleId: 'toggle-recovery-pin-visibility',
+    numpadGridSelector: '.no-numpad-on-recovery'
+  });
+
+  const recEyeBtn = document.getElementById('toggle-recovery-pin-visibility');
+  if (recEyeBtn) {
+    recEyeBtn.addEventListener('click', () => {
+      const newPinEl = document.getElementById('recovery-new-pin-input');
+      const confirmPinEl = document.getElementById('recovery-confirm-pin-input');
+      if (newPinEl && confirmPinEl) {
+        confirmPinEl.type = newPinEl.type;
+      }
+    });
+  }
+
+  // Navigasi ke View Lupa PIN / Reset Password
+  const forgotBtnTop = document.getElementById('btn-forgot-admin-pin');
+  const forgotBtnBottom = document.getElementById('btn-forgot-admin-pin-bottom');
+  const backToLoginBtn = document.getElementById('btn-back-to-pin-login');
+  const fillDefaultPinBtn = document.getElementById('btn-fill-default-pin');
+  const recoveryForm = document.getElementById('admin-recovery-form');
+
+  if (forgotBtnTop) {
+    forgotBtnTop.addEventListener('click', () => switchAuthModalView('recovery'));
+  }
+  if (forgotBtnBottom) {
+    forgotBtnBottom.addEventListener('click', () => switchAuthModalView('recovery'));
+  }
+  if (backToLoginBtn) {
+    backToLoginBtn.addEventListener('click', () => switchAuthModalView('login'));
+  }
+  if (fillDefaultPinBtn) {
+    fillDefaultPinBtn.addEventListener('click', () => {
+      const newPinEl = document.getElementById('recovery-new-pin-input');
+      const confirmPinEl = document.getElementById('recovery-confirm-pin-input');
+      if (newPinEl) {
+        newPinEl.value = '1234';
+        newPinEl.type = 'text';
+      }
+      if (confirmPinEl) {
+        confirmPinEl.value = '1234';
+        confirmPinEl.type = 'text';
+      }
+    });
+  }
+
+  // Handle Submit Form Lupa PIN / Reset Password
+  if (recoveryForm) {
+    recoveryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const credential = document.getElementById('recovery-credential-input')?.value || '';
+      const newPin = document.getElementById('recovery-new-pin-input')?.value || '';
+      const confirmPin = document.getElementById('recovery-confirm-pin-input')?.value || '';
+      const recErrEl = document.getElementById('admin-recovery-error');
+
+      if (newPin !== confirmPin) {
+        if (recErrEl) {
+          recErrEl.textContent = '❌ Konfirmasi PIN baru tidak sama! Pastikan kedua kolom PIN identik.';
+          recErrEl.style.display = 'block';
+        }
+        return;
+      }
+
+      const result = resetAdminPinWithRecovery(credential, newPin);
+      if (result.success) {
+        switchAuthModalView('login', result.message);
+      } else if (recErrEl) {
+        recErrEl.textContent = result.message;
+        recErrEl.style.display = 'block';
+      }
+    });
+  }
+
   // Handle Tab Switching
   document.querySelectorAll('.admin-nav-tab').forEach(tabBtn => {
     tabBtn.addEventListener('click', () => {
@@ -1962,13 +2225,17 @@ export function initAdminPanel() {
     });
   }
 
-  // Auto-refresh Tab SPMB jika ada pendaftaran baru
+  // Auto-refresh Tab SPMB & Tangkap event global buka Reset PIN
   if (typeof window !== 'undefined') {
     window.addEventListener('yiqul:spmb-updated', () => {
       const contentContainer = document.getElementById('admin-panel-tab-content');
       if (contentContainer && activeTab === 'spmb') {
         renderTabSpmb(contentContainer);
       }
+    });
+
+    window.addEventListener('yiqul:open-pin-recovery', () => {
+      openAdminRecoveryModal();
     });
   }
 }

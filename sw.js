@@ -1,9 +1,9 @@
 /**
- * SERVICE WORKER: CACHE SHELL FOR OFFLINE PWA
+ * SERVICE WORKER: NETWORK-FIRST SHELL WITH OFFLINE FALLBACK
  * Portal Yiqul - Unified Digital Ecosystem Launcher
  */
 
-const CACHE_NAME = 'yiqul-portal-v11';
+const CACHE_NAME = 'yiqul-portal-v14';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -34,6 +34,7 @@ const ASSETS_TO_CACHE = [
   './src/components/AdminPanel.js',
   './src/components/BannerSlider.js',
   './src/components/SpmbModal.js',
+  './src/components/JadwalModal.js',
   './src/components/FileUploader.js',
   './src/components/LandingHero.js',
   './src/components/LandingFeatures.js',
@@ -43,7 +44,7 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Pre-caching static assets shell...');
+      console.log('[SW] Pre-caching static assets shell v14...');
       return cache.addAll(ASSETS_TO_CACHE);
     }).then(() => self.skipWaiting())
   );
@@ -60,17 +61,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Hanya tangani request GET http/https lokal
   if (event.request.method !== 'GET') return;
   if (!event.request.url.startsWith('http')) return;
 
+  // Gunakan Network-First untuk HTML, JS, dan CSS agar update fitur selalu langsung tampil,
+  // dengan fallback instan ke Cache apabila perangkat sedang offline.
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).then((networkResponse) => {
-        // Cache dynamic responses jika valid
+    fetch(event.request)
+      .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
           const responseToCache = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -78,10 +76,11 @@ self.addEventListener('fetch', (event) => {
           });
         }
         return networkResponse;
-      }).catch(() => {
-        // Fallback jika offline
-        return caches.match('./index.html');
-      });
-    })
+      })
+      .catch(() => {
+        return caches.match(event.request).then((cachedResponse) => {
+          return cachedResponse || caches.match('./index.html');
+        });
+      })
   );
 });

@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
 
   <!-- Stylesheet (Root Bundle + Modular Fallback) -->
-  <link rel="stylesheet" href="./bundle.css?v=13">
+  <link rel="stylesheet" href="./bundle.css?v=14">
   <link rel="stylesheet" href="src/styles/style.css">
   <link rel="stylesheet" href="src/styles/landing.css">
 
@@ -217,61 +217,131 @@
 
   <!-- Modal Login PIN Administrator -->
   <div id="admin-auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal-container admin-auth-box" style="max-width: 440px; height: auto;">
+    <div class="modal-container admin-auth-box" style="max-width: 450px; height: auto; max-height: 92vh;">
       <div class="modal-header">
         <div class="modal-title-group">
           <i data-lucide="lock" width="20" height="20" style="color: var(--color-primary-600);"></i>
-          <span class="modal-title">Akses Administrator</span>
+          <span class="modal-title" id="admin-auth-modal-title">Akses Administrator</span>
         </div>
         <button id="close-auth-modal-btn" class="btn-icon" aria-label="Tutup">
           <i data-lucide="x" width="18" height="18"></i>
         </button>
       </div>
-      <div style="padding: 1.5rem;">
-        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
-          Masukkan PIN Administrator untuk membuka pengaturan logo, link aplikasi, upload banner promo, dan dokumen Google Drive.
-        </p>
-        <form id="admin-auth-form">
-          <div class="form-group" style="margin-bottom: 0.875rem;">
-            <label class="form-label" for="admin-pin-input">PIN Administrator *</label>
-            <div class="pin-input-container">
-              <input type="password" id="admin-pin-input" class="form-input" placeholder="Masukkan 4 digit PIN (Bawaan: 1234)" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" required style="font-size: 16px; letter-spacing: 2px;">
-              <button type="button" id="toggle-admin-pin-visibility" class="btn-icon pin-eye-btn" aria-label="Lihat PIN">
-                <i data-lucide="eye" width="18" height="18"></i>
+      <div class="admin-auth-body" style="padding: 1.5rem; overflow-y: auto; max-height: calc(92vh - 3.75rem);">
+        <!-- VIEW 1: LOGIN PIN -->
+        <div id="admin-login-view">
+          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+            Masukkan PIN Administrator untuk membuka pengaturan logo, link aplikasi, upload banner promo, dan dokumen Google Drive.
+          </p>
+          <form id="admin-auth-form">
+            <div class="form-group" style="margin-bottom: 0.875rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.375rem; gap: 0.5rem; flex-wrap: wrap;">
+                <label class="form-label" for="admin-pin-input" style="margin-bottom: 0;">PIN Administrator *</label>
+                <button type="button" id="btn-forgot-admin-pin" class="forgot-pin-link">
+                  Lupa PIN / Password?
+                </button>
+              </div>
+              <div class="pin-input-container">
+                <input type="password" id="admin-pin-input" class="form-input" placeholder="Masukkan 4 digit PIN (Bawaan: 1234)" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" maxlength="8" required style="font-size: 16px; letter-spacing: 2px;">
+                <button type="button" id="toggle-admin-pin-visibility" class="btn-icon pin-eye-btn" aria-label="Lihat PIN">
+                  <i data-lucide="eye" width="18" height="18"></i>
+                </button>
+              </div>
+              <div id="admin-auth-error" style="color: #EF4444; font-size: 0.75rem; font-weight: 600; margin-top: 0.375rem; display: none;"></div>
+              <div id="admin-auth-success" style="color: #10B981; font-size: 0.75rem; font-weight: 600; margin-top: 0.375rem; display: none;"></div>
+            </div>
+
+            <!-- On-Screen Touch Numpad (Mobile Friendly Keypad) -->
+            <div class="pin-numpad-wrapper">
+              <div class="pin-numpad-grid" data-target="admin-pin-input">
+                <button type="button" class="pin-pad-btn" data-key="1">1</button>
+                <button type="button" class="pin-pad-btn" data-key="2">2</button>
+                <button type="button" class="pin-pad-btn" data-key="3">3</button>
+                <button type="button" class="pin-pad-btn" data-key="4">4</button>
+                <button type="button" class="pin-pad-btn" data-key="5">5</button>
+                <button type="button" class="pin-pad-btn" data-key="6">6</button>
+                <button type="button" class="pin-pad-btn" data-key="7">7</button>
+                <button type="button" class="pin-pad-btn" data-key="8">8</button>
+                <button type="button" class="pin-pad-btn" data-key="9">9</button>
+                <button type="button" class="pin-pad-btn pin-pad-action" data-key="clear" title="Hapus Semua">C</button>
+                <button type="button" class="pin-pad-btn" data-key="0">0</button>
+                <button type="button" class="pin-pad-btn pin-pad-action" data-key="backspace" title="Hapus 1 Digit">⌫</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; height: 46px; font-size: 0.9375rem;">
+              <i data-lucide="key" width="16" height="16"></i> Masuk ke Panel Kontrol
+            </button>
+
+            <div style="text-align: center; margin-top: 0.875rem;">
+              <button type="button" id="btn-forgot-admin-pin-bottom" class="forgot-pin-link" style="font-size: 0.8125rem;">
+                🔑 Lupa PIN Administrator? Klik untuk Reset Password
               </button>
             </div>
-            <div id="admin-auth-error" style="color: #EF4444; font-size: 0.75rem; font-weight: 600; margin-top: 0.375rem; display: none;"></div>
-          </div>
+          </form>
+        </div>
 
-          <!-- On-Screen Touch Numpad (Mobile Friendly Keypad) -->
-          <div class="pin-numpad-wrapper">
-            <div class="pin-numpad-grid" data-target="admin-pin-input">
-              <button type="button" class="pin-pad-btn" data-key="1">1</button>
-              <button type="button" class="pin-pad-btn" data-key="2">2</button>
-              <button type="button" class="pin-pad-btn" data-key="3">3</button>
-              <button type="button" class="pin-pad-btn" data-key="4">4</button>
-              <button type="button" class="pin-pad-btn" data-key="5">5</button>
-              <button type="button" class="pin-pad-btn" data-key="6">6</button>
-              <button type="button" class="pin-pad-btn" data-key="7">7</button>
-              <button type="button" class="pin-pad-btn" data-key="8">8</button>
-              <button type="button" class="pin-pad-btn" data-key="9">9</button>
-              <button type="button" class="pin-pad-btn pin-pad-action" data-key="clear" title="Hapus Semua">C</button>
-              <button type="button" class="pin-pad-btn" data-key="0">0</button>
-              <button type="button" class="pin-pad-btn pin-pad-action" data-key="backspace" title="Hapus 1 Digit">⌫</button>
+        <!-- VIEW 2: PEMULIHAN LUPA PIN / RESET PASSWORD -->
+        <div id="admin-recovery-view" style="display: none;">
+          <div class="recovery-info-banner">
+            <i data-lucide="shield-check" width="18" height="18" style="color: #10B981; flex-shrink: 0; margin-top: 0.1rem;"></i>
+            <div>
+              <strong style="display: block; font-size: 0.8125rem; color: var(--text-primary); margin-bottom: 0.15rem;">Pemulihan Resmi PIN Administrator</strong>
+              <span style="font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; display: block;">
+                Masukkan <strong>Email Admin Terdaftar</strong> (<code id="recovery-email-hint-badge">it-***2@gmail.com</code>) atau <strong>Kode Pemulihan Darurat (Recovery Key)</strong> untuk menetapkan PIN baru.
+              </span>
             </div>
           </div>
 
-          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; height: 46px; font-size: 0.9375rem;">
-            <i data-lucide="key" width="16" height="16"></i> Masuk ke Panel Kontrol
-          </button>
-        </form>
+          <form id="admin-recovery-form">
+            <div class="form-group" style="margin-bottom: 0.875rem;">
+              <label class="form-label" for="recovery-credential-input">Email Admin / Kode Pemulihan *</label>
+              <input type="text" id="recovery-credential-input" class="form-input" placeholder="Masukkan Email Admin atau Recovery Key" autocomplete="off" required style="font-size: 16px;">
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.875rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.375rem;">
+                <label class="form-label" for="recovery-new-pin-input" style="margin-bottom: 0;">PIN Administrator Baru (4–8 Digit) *</label>
+                <button type="button" id="btn-fill-default-pin" class="forgot-pin-link" style="font-size: 0.75rem;">
+                  Isi PIN Standar (1234)
+                </button>
+              </div>
+              <div class="pin-input-container">
+                <input type="password" id="recovery-new-pin-input" class="form-input" placeholder="Ketik PIN baru (min. 4 digit)" inputmode="numeric" pattern="[0-9]*" maxlength="8" required style="font-size: 16px; letter-spacing: 2px;">
+                <button type="button" id="toggle-recovery-pin-visibility" class="btn-icon pin-eye-btn" aria-label="Lihat PIN Baru">
+                  <i data-lucide="eye" width="18" height="18"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.875rem;">
+              <label class="form-label" for="recovery-confirm-pin-input">Konfirmasi PIN Baru *</label>
+              <input type="password" id="recovery-confirm-pin-input" class="form-input" placeholder="Ketik ulang PIN baru yang sama" inputmode="numeric" pattern="[0-9]*" maxlength="8" required style="font-size: 16px; letter-spacing: 2px; text-align: center; font-weight: 700;">
+              <div id="admin-recovery-error" style="color: #EF4444; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem; display: none;"></div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button type="button" id="btn-back-to-pin-login" class="btn-secondary" style="flex: 1; height: 44px; justify-content: center;">
+                ← Kembali
+              </button>
+              <button type="submit" class="btn-primary" style="flex: 2; height: 44px; justify-content: center; background: #10B981;">
+                <i data-lucide="rotate-ccw" width="16" height="16"></i> Reset & Simpan PIN
+              </button>
+            </div>
+          </form>
+
+          <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); text-align: center; font-size: 0.75rem; color: var(--text-muted);">
+            Lupa Kode Pemulihan? Hubungi IT Yayasan:
+            <a href="mailto:it-busdigit.2@gmail.com?subject=Permohonan%20Reset%20PIN%20Portal%20Yiqul" style="color: var(--color-primary-500); font-weight: 600; text-decoration: none;">it-busdigit.2@gmail.com</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Modal PIN Akses Aplikasi Terkunci -->
   <div id="app-lock-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="modal-container admin-auth-box" style="max-width: 440px; height: auto;">
+    <div class="modal-container admin-auth-box" style="max-width: 440px; height: auto; max-height: 92vh;">
       <div class="modal-header">
         <div class="modal-title-group">
           <i data-lucide="lock" width="20" height="20" style="color: #F59E0B;"></i>
@@ -281,7 +351,7 @@
           <i data-lucide="x" width="18" height="18"></i>
         </button>
       </div>
-      <div style="padding: 1.5rem;">
+      <div style="padding: 1.5rem; overflow-y: auto; max-height: calc(92vh - 3.75rem);">
         <div style="text-align: center; margin-bottom: 1.25rem;">
           <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(245, 158, 11, 0.12); color: #F59E0B; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">
             <i data-lucide="shield-alert" width="26" height="26"></i>
@@ -326,6 +396,12 @@
             <button type="button" id="cancel-lock-modal-btn" class="btn-secondary" style="flex: 1; height: 46px;">Batal</button>
             <button type="submit" class="btn-primary" style="flex: 2; justify-content: center; background: #D97706; height: 46px; font-size: 0.9375rem;">
               <i data-lucide="unlock" width="16" height="16"></i> Buka Aplikasi
+            </button>
+          </div>
+
+          <div style="text-align: center; margin-top: 0.875rem;">
+            <button type="button" id="btn-lock-modal-forgot-pin" class="forgot-pin-link" style="font-size: 0.75rem;">
+              🔑 Lupa PIN Akses? Reset sebagai Administrator
             </button>
           </div>
         </form>
@@ -416,7 +492,7 @@
   </div> <!-- End of #portal-view-container -->
 
   <!-- Main JavaScript App (Root Bundle + Modular Fallback) -->
-  <script src="./bundle.js?v=13" defer></script>
+  <script src="./bundle.js?v=14" defer></script>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>

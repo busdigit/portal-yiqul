@@ -15,6 +15,11 @@ const STORAGE_KEY_PIN_HASH = 'yiqul_admin_pin_hash';
 const STORAGE_KEY_FAILED_ATTEMPTS = 'yiqul_sec_failed_attempts';
 const STORAGE_KEY_LOCKOUT_UNTIL = 'yiqul_sec_lockout_until';
 const STORAGE_KEY_SECURITY_LOGS = 'yiqul_security_audit_logs';
+const STORAGE_KEY_RECOVERY_EMAIL_HASH = 'yiqul_admin_recovery_email_hash';
+const STORAGE_KEY_RECOVERY_KEY_HASH = 'yiqul_admin_recovery_key_hash';
+const STORAGE_KEY_RECOVERY_EMAIL_HINT = 'yiqul_admin_recovery_email_hint';
+const STORAGE_KEY_RECOVERY_FAILED = 'yiqul_sec_recovery_failed';
+const STORAGE_KEY_RECOVERY_LOCKOUT = 'yiqul_sec_recovery_lockout';
 
 const GLOBAL_SALT = 'yiqul_defense_salt_2026_v1';
 const MAX_FAILED_ATTEMPTS = 5;
@@ -523,4 +528,235 @@ export function resetPinInputState(inputId, eyeToggleId) {
     eyeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     eyeBtn.setAttribute('aria-label', 'Lihat PIN');
   }
+}
+
+/* ==========================================================================
+   8. ADMIN PIN RECOVERY ENGINE (LUPA PIN / RESET PASSWORD AMAN)
+   ========================================================================== */
+
+/**
+ * Hash token pemulihan (Email Admin atau Recovery Key) secara case-insensitive
+ * @param {string} token
+ * @returns {string} SHA-256 Hex Hash
+ */
+export function hashRecoveryToken(token) {
+  const normalized = String(token || '').trim().toLowerCase();
+  return sha256(`${GLOBAL_SALT}:recovery:${normalized}`);
+}
+
+export const DEFAULT_RECOVERY_EMAIL_HASH = hashRecoveryToken('it-busdigit.2@gmail.com');
+export const DEFAULT_RECOVERY_KEY_HASH = hashRecoveryToken('YIQUL-2026');
+export const DEFAULT_RECOVERY_HINT = 'it-***2@gmail.com';
+
+/**
+ * Samarkan alamat email pemulihan untuk ditampilkan sebagai petunjuk aman di UI
+ * @param {string} email
+ * @returns {string}
+ */
+export function maskEmailHint(email) {
+  const clean = String(email || '').trim();
+  const parts = clean.split('@');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return DEFAULT_RECOVERY_HINT;
+  const local = parts[0];
+  const domain = parts[1];
+  if (local.length <= 3) {
+    return `${local[0]}***@${domain}`;
+  }
+  return `${local.slice(0, 3)}***${local.slice(-1)}@${domain}`;
+}
+
+/**
+ * Ambil informasi petunjuk pemulihan aktif (tanpa mengekspos kredensial asli)
+ */
+export function getRecoveryInfo() {
+  const customEmailHash = getSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HASH);
+  const customKeyHash = getSecStorage(STORAGE_KEY_RECOVERY_KEY_HASH);
+  const savedHint = getSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HINT);
+
+  return {
+    emailHint: savedHint || DEFAULT_RECOVERY_HINT,
+    hasCustomEmail: Boolean(customEmailHash),
+    hasCustomKey: Boolean(customKeyHash)
+  };
+}
+
+/**
+ * Buat Kode Pemulihan Darurat acak (mudah dibaca, tanpa karakter ambigu)
+ * @returns {string} Contoh: YIQUL-7K4M-9P2X
+ */
+export function generateEmergencyRecoveryKey() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let part1 = '';
+  let part2 = '';
+  for (let i = 0; i < 4; i++) {
+    part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+    part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `YIQUL-${part1}-${part2}`;
+}
+
+/**
+ * Simpan pengaturan Email Pemulihan dan/atau Recovery Key baru oleh Administrator
+ * @param {{ recoveryEmail?: string, recoveryKey?: string }} config
+ */
+export function saveRecoveryConfig({ recoveryEmail, recoveryKey } = {}) {
+  const cleanEmail = String(recoveryEmail || '').trim();
+  const cleanKey = String(recoveryKey || '').trim();
+
+  if (!cleanEmail && !cleanKey) {
+    throw new Error('Masukkan minimal Email Pemulihan atau Kode Pemulihan Darurat baru.');
+  }
+
+  if (cleanEmail) {
+    if (!cleanEmail.includes('@') || cleanEmail.length < 5) {
+      throw new Error('Format Email Pemulihan tidak valid.');
+    }
+    setSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HASH, hashRecoveryToken(cleanEmail));
+    setSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HINT, maskEmailHint(cleanEmail));
+  }
+
+  if (cleanKey) {
+    if (cleanKey.length < 6) {
+      throw new Error('Kode Pemulihan Darurat minimal harus 6 karakter.');
+    }
+    setSecStorage(STORAGE_KEY_RECOVERY_KEY_HASH, hashRecoveryToken(cleanKey));
+  }
+
+  logSecurityEvent('RECOVERY_CONFIG_UPDATED', 'INFO', 'Konfigurasi pemulihan Lupa PIN Administrator diperbarui.');
+  return {
+    success: true,
+    emailHint: getSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HINT) || DEFAULT_RECOVERY_HINT
+  };
+}
+
+/**
+ * Periksa rate limit khusus pada form Lupa PIN (Anti-Brute Force Recovery)
+ */
+export function checkRecoveryRateLimit() {
+  const lockoutUntilRaw = getSecStorage(STORAGE_KEY_RECOVERY_LOCKOUT);
+  const now = Date.now();
+
+  if (lockoutUntilRaw) {
+    const lockoutUntil = Number(lockoutUntilRaw);
+    if (now < lockoutUntil) {
+      const remainingSeconds = Math.ceil((lockoutUntil - now) / 1000);
+      return {
+        isLocked: true,
+        remainingSeconds,
+        attemptsLeft: 0
+      };
+    }
+    removeSecStorage(STORAGE_KEY_RECOVERY_LOCKOUT);
+  }
+
+  const failed = Number(getSecStorage(STORAGE_KEY_RECOVERY_FAILED) || 0);
+  return {
+    isLocked: false,
+    remainingSeconds: 0,
+    attemptsLeft: Math.max(0, MAX_FAILED_ATTEMPTS - failed)
+  };
+}
+
+/**
+ * Verifikasi Email Admin / Recovery Key dan langsung tetapkan PIN Administrator baru
+ * @param {string} credentialInput - Email Pemulihan atau Recovery Key
+ * @param {string} newPin - PIN baru (4-8 karakter)
+ */
+export function resetAdminPinWithRecovery(credentialInput, newPin) {
+  const rateLimit = checkRecoveryRateLimit();
+  if (rateLimit.isLocked) {
+    return {
+      success: false,
+      isLocked: true,
+      remainingSeconds: rateLimit.remainingSeconds,
+      attemptsLeft: 0,
+      message: `🔒 Pemulihan ditangguhkan sementara! Tunggu ${rateLimit.remainingSeconds} detik sebelum mencoba lagi.`
+    };
+  }
+
+  const cleanCredential = String(credentialInput || '').trim();
+  const cleanNewPin = String(newPin || '').trim();
+
+  if (!cleanCredential) {
+    return {
+      success: false,
+      isLocked: false,
+      attemptsLeft: rateLimit.attemptsLeft,
+      message: 'Masukkan Email Admin Terdaftar atau Kode Pemulihan Darurat.'
+    };
+  }
+
+  if (cleanNewPin.length < 4 || cleanNewPin.length > 8) {
+    return {
+      success: false,
+      isLocked: false,
+      attemptsLeft: rateLimit.attemptsLeft,
+      message: 'PIN Administrator baru harus terdiri dari 4 hingga 8 digit/karakter.'
+    };
+  }
+
+  const inputHash = hashRecoveryToken(cleanCredential);
+  const activeEmailHash = getSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HASH) || DEFAULT_RECOVERY_EMAIL_HASH;
+  const activeKeyHash = getSecStorage(STORAGE_KEY_RECOVERY_KEY_HASH) || DEFAULT_RECOVERY_KEY_HASH;
+
+  const isVerified = (inputHash === activeEmailHash) || (inputHash === activeKeyHash);
+
+  if (!isVerified) {
+    const failed = Number(getSecStorage(STORAGE_KEY_RECOVERY_FAILED) || 0) + 1;
+    setSecStorage(STORAGE_KEY_RECOVERY_FAILED, String(failed));
+
+    if (failed >= MAX_FAILED_ATTEMPTS) {
+      const cooldownMs = failed >= 10 ? LOCKOUT_TIER2_MS : LOCKOUT_TIER1_MS;
+      const lockoutUntil = Date.now() + cooldownMs;
+      setSecStorage(STORAGE_KEY_RECOVERY_LOCKOUT, String(lockoutUntil));
+      const remainingSeconds = Math.ceil(cooldownMs / 1000);
+      logSecurityEvent('RECOVERY_LOCKOUT', 'DANGER', `Percobaan reset PIN gagal ${failed}x! Pemulihan dikunci ${remainingSeconds} detik.`);
+      return {
+        success: false,
+        isLocked: true,
+        remainingSeconds,
+        attemptsLeft: 0,
+        message: `🚨 Terlalu banyak percobaan salah! Pemulihan dikunci selama ${remainingSeconds} detik.`
+      };
+    }
+
+    const left = MAX_FAILED_ATTEMPTS - failed;
+    logSecurityEvent('PIN_RECOVERY_FAILED', 'WARN', `Verifikasi Lupa PIN gagal (sisa percobaan: ${left}).`);
+    return {
+      success: false,
+      isLocked: false,
+      remainingSeconds: 0,
+      attemptsLeft: left,
+      message: `❌ Email Admin atau Kode Pemulihan tidak cocok! Sisa percobaan: ${left} kali.`
+    };
+  }
+
+  // Kredensial valid -> Simpan PIN baru & buka seluruh penangguhan lockout
+  storeNewPin(cleanNewPin);
+  removeSecStorage(STORAGE_KEY_FAILED_ATTEMPTS);
+  removeSecStorage(STORAGE_KEY_LOCKOUT_UNTIL);
+  removeSecStorage(STORAGE_KEY_RECOVERY_FAILED);
+  removeSecStorage(STORAGE_KEY_RECOVERY_LOCKOUT);
+
+  logSecurityEvent('PIN_RESET_RECOVERY', 'WARN', 'PIN Administrator berhasil direset melalui verifikasi Lupa PIN.');
+
+  return {
+    success: true,
+    isLocked: false,
+    remainingSeconds: 0,
+    attemptsLeft: MAX_FAILED_ATTEMPTS,
+    message: '✅ PIN Administrator berhasil direset! Silakan masuk menggunakan PIN baru Anda.'
+  };
+}
+
+/**
+ * Reset konfigurasi pemulihan kembali ke bawaan awal Yayasan
+ */
+export function resetRecoveryConfigToDefault() {
+  removeSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HASH);
+  removeSecStorage(STORAGE_KEY_RECOVERY_KEY_HASH);
+  removeSecStorage(STORAGE_KEY_RECOVERY_EMAIL_HINT);
+  removeSecStorage(STORAGE_KEY_RECOVERY_FAILED);
+  removeSecStorage(STORAGE_KEY_RECOVERY_LOCKOUT);
+  return true;
 }

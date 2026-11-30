@@ -27,7 +27,13 @@ import {
   clearSecurityAuditLogs,
   sanitizeObject,
   bindPinModalHelpers,
-  resetPinInputState
+  resetPinInputState,
+  getRecoveryInfo,
+  saveRecoveryConfig,
+  generateEmergencyRecoveryKey,
+  checkRecoveryRateLimit,
+  resetAdminPinWithRecovery,
+  resetRecoveryConfigToDefault
 } from './security.js';
 
 const STORAGE_KEY_APPS = 'yiqul_apps_registry';
@@ -782,5 +788,11 @@ export {
   clearSecurityAuditLogs,
   logSecurityEvent,
   bindPinModalHelpers,
-  resetPinInputState
+  resetPinInputState,
+  getRecoveryInfo,
+  saveRecoveryConfig,
+  generateEmergencyRecoveryKey,
+  checkRecoveryRateLimit,
+  resetAdminPinWithRecovery,
+  resetRecoveryConfigToDefault
 };

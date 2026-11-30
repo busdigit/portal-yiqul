@@ -418,4 +418,17 @@ export function initBentoGridEvents({ onOpenModal, onEditApp }) {
     inputId: 'app-lock-pin-input',
     eyeToggleId: 'toggle-app-lock-pin-visibility'
   });
+
+  // Tombol Lupa PIN dari dalam modal App Lock -> buka modal pemulihan Admin
+  const lockForgotBtn = document.getElementById('btn-lock-modal-forgot-pin');
+  if (lockForgotBtn && !lockForgotBtn.__hasForgotListener) {
+    lockForgotBtn.__hasForgotListener = true;
+    lockForgotBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeAppLockModal();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('yiqul:open-pin-recovery'));
+      }
+    });
+  }
 }
