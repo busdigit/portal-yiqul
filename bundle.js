@@ -3678,10 +3678,9 @@ function initThemeToggle() {
   const themeIcon = document.getElementById('theme-icon');
   const htmlEl = document.documentElement;
 
-  // Baca tema tersimpan atau ikuti preferensi sistem
+  // Baca tema tersimpan (default Obsidian Dark Mode bergaya SS1; tetap bisa toggle ke Light Mode)
   const savedTheme = getSavedTheme();
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+  const isDark = savedTheme ? savedTheme === 'dark' : true;
 
   if (isDark) {
     htmlEl.classList.add('dark');
@@ -8174,11 +8173,11 @@ function initAdminPanel() {
 
 /* --- MODULE: src/components/LandingHero.js --- */
 /**
- * COMPONENT: LANDING PAGE HERO SECTION (TECHWITPRO STYLE)
+ * COMPONENT: LANDING PAGE HERO SECTION (OBSIDIAN ROYAL VIOLET — SS1 STYLE)
  * Portal Yiqul - Unified Digital Ecosystem Launcher
  * 
- * Menampilkan Floating Pill Navbar, Trust Badges, Headline Bold Sans + Serif Italic,
- * Hero CTA, dan 3D Browser Mockup Showcase interaktif.
+ * Menampilkan Floating Pill Navbar, Status Pill, Headline Bold Sans + Lavender Italic,
+ * Hero CTA, Inline Mini Stats, 3D Browser Showcase, dan 7-Jenjang Trust Strip.
  */
 
 
@@ -8244,11 +8243,11 @@ function renderLandingHero() {
   const directLogo = branding.logoUrl ? convertGoogleDriveToDirectLink(branding.logoUrl) : '';
 
   container.innerHTML = `
-    <!-- Ambient Background Glows -->
+    <!-- Ambient Neon Violet Glows -->
     <div class="landing-glow-1" aria-hidden="true"></div>
     <div class="landing-glow-2" aria-hidden="true"></div>
 
-    <!-- Floating Pill Navigation Bar (Techwitpro Header Style) -->
+    <!-- Floating Pill Navigation Bar (SS1 Sleek Glass Header) -->
     <div class="floating-navbar-wrapper">
       <nav class="floating-pill-nav" aria-label="Navigasi Landing Page">
         <a href="#/" class="landing-brand">
@@ -8261,48 +8260,51 @@ function renderLandingHero() {
               </svg>
             `}
           </div>
-          <span class="landing-brand-title">${escapeHtml(branding.portalTitle || 'PORTAL YIQUL')}</span>
+          <div class="landing-brand-meta">
+            <span class="landing-brand-title">${escapeHtml(branding.portalTitle || 'PORTAL YIQUL')}</span>
+            <span class="landing-brand-sub">Unified Digital Ecosystem</span>
+          </div>
         </a>
 
-        <!-- Center Nav Links -->
+        <!-- Center Minimalist Nav Links -->
         <ul class="landing-nav-links">
-          <li><a href="#/" class="landing-nav-link">Beranda</a></li>
-          <li><a href="#pillars-section" class="landing-nav-link">Layanan & Modul</a></li>
-          <li><a href="#showcase-section" class="landing-nav-link">Ekosistem Apps</a></li>
-          <li><a href="#stats-section" class="landing-nav-link">Statistik</a></li>
+          <li><a href="#/" class="landing-nav-link active">Beranda</a></li>
+          <li><a href="#stats-section" class="landing-nav-link">Tentang</a></li>
+          <li><a href="#pillars-section" class="landing-nav-link">Layanan</a></li>
+          <li><a href="#showcase-section" class="landing-nav-link">Ekosistem</a></li>
         </ul>
 
-        <!-- White Pill Action Button (Techwitpro Style) -->
+        <!-- Electric Violet Pill Action Button -->
         <a href="#/portal" class="btn-white-pill" id="landing-open-portal-btn" aria-label="Buka Portal Ekosistem">
           <span>Masuk Portal</span>
-          <span class="btn-white-pill-arrow" aria-hidden="true">↗</span>
+          <span class="btn-white-pill-arrow" aria-hidden="true">→</span>
         </a>
       </nav>
     </div>
 
     <!-- Hero Content -->
     <header class="landing-hero yiqul-container">
-      <!-- Trust & Review Badges Bar -->
+      <!-- Live Status & Trust Pill Bar (SS1 Style) -->
       <div class="trust-badges-bar">
         <div class="trust-item">
-          <span class="trust-stars" aria-label="Rating 5 bintang">★★★★★</span>
-          <span>Google Review 5.0</span>
+          <span class="trust-status-dot" aria-hidden="true"></span>
+          <span>Ekosistem Aktif 24/7</span>
         </div>
         <span class="trust-item-divider" aria-hidden="true"></span>
         <div class="trust-item">
-          <i data-lucide="award" width="14" height="14" style="color: #34D399;"></i>
+          <span class="trust-stars" aria-label="Rating 5 bintang">★★★★★</span>
           <span>Akreditasi A Unggul</span>
         </div>
         <span class="trust-item-divider" aria-hidden="true"></span>
         <div class="trust-item">
-          <i data-lucide="layers" width="14" height="14" style="color: #60A5FA;"></i>
+          <i data-lucide="layers" width="14" height="14" style="color: #C084FC;"></i>
           <span>${allApps.length}+ Sistem Terintegrasi</span>
         </div>
       </div>
 
-      <!-- Main Split Headline (Sans + Serif Italic Accent) -->
+      <!-- Main Split Headline (Crisp White Sans + Lavender Violet Italic Accent) -->
       <h1 class="landing-headline">
-        Pusat Komando & Portal Navigasi Digital<br>
+        Pusat Komando & Portal Navigasi<br>
         <span class="headline-serif-italic">
           <span id="hero-typewriter-text" class="typewriter-text">${escapeHtml(orgName)}</span><span class="typewriter-cursor" aria-hidden="true">|</span>
         </span>
@@ -8310,11 +8312,11 @@ function renderLandingHero() {
 
       <!-- Subtitle Description -->
       <p class="landing-subheadline">
-        Satu gerbang terpadu untuk mengakses seluruh sistem akademik, setoran mutaba'ah tahfidz, 
-        billing kasir & SPP, administrasi HRIS asatidz, hingga portal wali santri secara cepat, aman, dan instan.
+        Satu gerbang minimalis dan terpadu untuk mengakses seluruh sistem akademik, mutaba'ah tahfidz,
+        billing kasir & SPP, HRIS asatidz, hingga portal wali santri secara cepat, aman, dan responsif.
       </p>
 
-      <!-- Action CTA Buttons -->
+      <!-- Action CTA Pills -->
       <div class="landing-hero-cta">
         <a href="#/portal" class="btn-landing-primary" id="hero-enter-portal-btn">
           <span>Buka Portal Ekosistem</span>
@@ -8326,7 +8328,38 @@ function renderLandingHero() {
         </a>
       </div>
 
-      <!-- Interactive 3D Browser Mockup Showcase -->
+      <!-- Compact Inline Hero Metrics Row (SS1 Signature) -->
+      <div class="hero-inline-metrics">
+        <div class="hero-metric-item">
+          <div class="hero-metric-icon" aria-hidden="true">
+            <i data-lucide="cpu" width="18" height="18"></i>
+          </div>
+          <div>
+            <div class="hero-metric-val">${allApps.length}+</div>
+            <div class="hero-metric-lbl">Sistem Terhubung</div>
+          </div>
+        </div>
+        <div class="hero-metric-item">
+          <div class="hero-metric-icon" aria-hidden="true">
+            <i data-lucide="graduation-cap" width="18" height="18"></i>
+          </div>
+          <div>
+            <div class="hero-metric-val">7 Jenjang</div>
+            <div class="hero-metric-lbl">Day Care s.d SMAT</div>
+          </div>
+        </div>
+        <div class="hero-metric-item">
+          <div class="hero-metric-icon" aria-hidden="true">
+            <i data-lucide="shield-check" width="18" height="18"></i>
+          </div>
+          <div>
+            <div class="hero-metric-val">99.9%</div>
+            <div class="hero-metric-lbl">Akses Aman & Cepat</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Browser Mockup Showcase with Neon Violet Aura -->
       <div class="showcase-browser-wrapper" id="showcase-section">
         <div class="showcase-browser-frame">
           <!-- Browser Header Bar -->
@@ -8337,53 +8370,67 @@ function renderLandingHero() {
               <span class="browser-dot green"></span>
             </div>
             <div class="browser-address-bar">
-              <i data-lucide="lock" width="12" height="12"></i>
+              <i data-lucide="lock" width="12" height="12" style="color: #C084FC;"></i>
               <span>https://portal.qudwatulummah.sch.id/launcher</span>
             </div>
-            <a href="#/portal" style="font-size: 0.75rem; color: #34D399; text-decoration: none; font-weight: 600;">
+            <a href="#/portal" style="font-size: 0.75rem; color: #C084FC; text-decoration: none; font-weight: 600; white-space: nowrap;">
               Layar Penuh ↗
             </a>
           </div>
 
           <!-- Inside Preview Bento Grid -->
           <div class="browser-inner-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; text-align: left;">
               <div>
-                <span style="font-size: 0.75rem; color: #10B981; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Preview Langsung</span>
-                <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF;">Katalog Aplikasi Siap Buka</h3>
+                <span style="font-size: 0.72rem; color: #C084FC; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;">Featured Ecosystem</span>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin-top: 0.15rem;">Katalog Aplikasi Siap Buka</h3>
               </div>
-              <a href="#/portal" class="btn-white-pill" style="font-size: 0.75rem; padding: 0.4rem 1rem;">
+              <a href="#/portal" class="btn-white-pill" style="font-size: 0.75rem; padding: 0.42rem 1rem;">
                 Buka Semua (${allApps.length}) ↗
               </a>
             </div>
 
             <div class="preview-grid-cards">
               ${previewApps.map(app => `
-                <div class="preview-mini-card">
+                <a href="#/portal" class="preview-mini-card">
                   <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <div style="width: 2.5rem; height: 2.5rem; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #34D399; display: flex; align-items: center; justify-content: center;">
-                      ${app.customIconUrl ? `<img src="${app.customIconUrl}" alt="${app.title}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />` : `<i data-lucide="${app.iconName || 'Globe'}" width="18" height="18"></i>`}
+                    <div class="preview-card-icon-box">
+                      ${app.customIconUrl ? `<img src="${escapeHtml(convertGoogleDriveToDirectLink(app.customIconUrl))}" alt="${escapeHtml(app.title)}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />` : `<i data-lucide="${escapeHtml(app.iconName || 'Globe')}" width="18" height="18"></i>`}
                     </div>
-                    <span style="font-size: 0.6875rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #6EE7B7;">
-                      🟢 Aktif
+                    <span style="font-size: 0.6875rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.3); color: #4ADE80;">
+                      ● Aktif
                     </span>
                   </div>
                   <div>
-                    <h4 style="font-size: 0.9375rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.25rem;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.25rem;">
                       ${escapeHtml(app.title)}
                     </h4>
-                    <p style="font-size: 0.75rem; color: #94A3B8; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                    <p style="font-size: 0.75rem; color: #A49DBE; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                       ${escapeHtml(app.shortDescription || '')}
                     </p>
                   </div>
-                  <a href="#/portal" style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: #34D399; text-decoration: none; padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                  <div style="display: inline-flex; align-items: center; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: #C084FC; padding-top: 0.6rem; border-top: 1px solid rgba(139, 92, 246, 0.18);">
                     <span>Akses di Portal</span>
-                    <i data-lucide="chevron-right" width="14" height="14"></i>
-                  </a>
-                </div>
+                    <i data-lucide="arrow-up-right" width="15" height="15"></i>
+                  </div>
+                </a>
               `).join('')}
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 7-Unit Education Trust Strip (SS1 "Trusted by Global Brands" Style) -->
+      <div class="landing-trust-strip" aria-label="Unit Pendidikan Terpadu Al-Qudwah">
+        <span class="trust-strip-label">Unit Pendidikan Terpadu</span>
+        <div class="trust-strip-logos">
+          <span class="trust-unit-chip"><i data-lucide="sparkles" width="14" height="14"></i> Day Care</span>
+          <span class="trust-unit-chip"><i data-lucide="smile" width="14" height="14"></i> Play Group</span>
+          <span class="trust-unit-chip"><i data-lucide="book-heart" width="14" height="14"></i> RAT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="palette" width="14" height="14"></i> TKT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="book-open" width="14" height="14"></i> SDT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="graduation-cap" width="14" height="14"></i> SMPT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="award" width="14" height="14"></i> SMAT Al-Qudwah</span>
         </div>
       </div>
     </header>
@@ -8410,11 +8457,11 @@ function renderLandingHero() {
 
 /* --- MODULE: src/components/LandingFeatures.js --- */
 /**
- * COMPONENT: LANDING FEATURES & STATS SECTION
+ * COMPONENT: LANDING FEATURES & STATS SECTION (OBSIDIAN ROYAL VIOLET — SS1 STYLE)
  * Portal Yiqul - Unified Digital Ecosystem Launcher
  * 
- * Menampilkan Stats Counter Bar, 6 Pilar Ekosistem Utama,
- * Alur Kerja Satu Pintu Hub & Spoke, serta Bottom Call to Action.
+ * Menampilkan Asymmetric About & Live Analytics Sparkline Bento,
+ * 6 Pilar Ekosistem Utama dengan kartu aktif ungu menyala, serta Bottom CTA Banner.
  */
 
 
@@ -8430,129 +8477,257 @@ function renderLandingFeatures() {
   const analytics = getAnalyticsData();
 
   container.innerHTML = `
-    <!-- Stats Counter Bar (Live Monitoring Pengunjung Harian & Metrik Ekosistem) -->
+    <!-- Asymmetric About & Live Stats Bento (SS1 "A Creative Partner" + Sparkline Curve) -->
     <section class="landing-stats-row" id="stats-section" aria-label="Statistik Ekosistem & Pemantauan Pengunjung">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-number" id="stat-modules-count">${allApps.length}+</div>
-          <div class="stat-label">Sistem & Modul Terhubung</div>
-        </div>
-        <div class="stat-card stat-card-highlight">
-          <div class="stat-badge-live">
-            <span class="live-pulse-dot"></span>
-            <span>Terpantau Hari Ini</span>
+      <div class="about-bento-layout">
+        <!-- Left Copy Column -->
+        <div class="about-bento-copy">
+          <span class="section-eyebrow-violet">TENTANG EKOSISTEM</span>
+          <h2 class="about-bento-heading">
+            Satu Gerbang Cerdas untuk Seluruh Layanan Pendidikan
+          </h2>
+          <p class="about-bento-desc">
+            Kami memadukan efisiensi sistem digital, nilai-nilai Qur'ani, dan keamanan tingkat tinggi agar
+            civitas akademika, asatidz, santri, dan wali murid dapat mengakses semua layanan dari mana saja.
+          </p>
+          <ul class="about-check-list">
+            <li class="about-check-item">
+              <span class="about-check-badge"><i data-lucide="check" width="12" height="12"></i></span>
+              <span>Akses Instan Single-Hub & Mode Preview Iframe</span>
+            </li>
+            <li class="about-check-item">
+              <span class="about-check-badge"><i data-lucide="check" width="12" height="12"></i></span>
+              <span>Keamanan Panel Admin Digembok Enkripsi SHA-256</span>
+            </li>
+            <li class="about-check-item">
+              <span class="about-check-badge"><i data-lucide="check" width="12" height="12"></i></span>
+              <span>Pendaftaran SPMB Online 7 Jenjang & Jadwal Real-Time</span>
+            </li>
+          </ul>
+          <div>
+            <a href="#/portal" class="btn-landing-secondary" style="padding: 0.65rem 1.35rem; font-size: 0.85rem; min-height: 42px;">
+              <span>Jelajahi Portal Lengkap</span>
+              <i data-lucide="arrow-right" width="15" height="15"></i>
+            </a>
           </div>
-          <div class="stat-number" id="stat-daily-visitors">${formatVisitorNumber(analytics.todayVisits)}+</div>
-          <div class="stat-label">Pengunjung Harian Aktif</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-badge-pill">Akumulasi Portal</div>
-          <div class="stat-number" id="stat-total-visitors">${formatVisitorNumber(analytics.totalVisits)}+</div>
-          <div class="stat-label">Total Kunjungan Civitas</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-number">4,500+</div>
-          <div class="stat-label">Santri & Civitas Yiqul</div>
+
+        <!-- Right Asymmetric Bento Stats with Neon Purple Sparkline -->
+        <div class="stats-grid">
+          <div class="stat-card stat-card-highlight">
+            <div class="stat-card-top">
+              <div class="stat-badge-live">
+                <span class="live-pulse-dot"></span>
+                <span>Terpantau Hari Ini</span>
+              </div>
+              <a href="#/portal" class="stat-circle-arrow" aria-label="Buka Portal">
+                <i data-lucide="arrow-up-right" width="15" height="15"></i>
+              </a>
+            </div>
+            <div>
+              <div class="stat-number" id="stat-daily-visitors">${formatVisitorNumber(analytics.todayVisits)}+</div>
+              <div class="stat-label">Pengunjung Harian Aktif Civitas Yiqul</div>
+            </div>
+            <!-- Neon Purple Sparkline Wave Curve (SS1 Signature) -->
+            <svg class="stat-sparkline-svg" viewBox="0 0 320 56" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="yiqulSparkStroke" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.35"/>
+                  <stop offset="50%" stop-color="#C084FC"/>
+                  <stop offset="100%" stop-color="#A855F7"/>
+                </linearGradient>
+                <linearGradient id="yiqulSparkFill" x1="0" y1="0" x2="0" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#A855F7" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0 48 C 45 46, 65 28, 105 32 C 145 36, 175 16, 220 20 C 260 24, 285 6, 320 10 L 320 56 L 0 56 Z" fill="url(#yiqulSparkFill)"/>
+              <path d="M0 48 C 45 46, 65 28, 105 32 C 145 36, 175 16, 220 20 C 260 24, 285 6, 320 10" stroke="url(#yiqulSparkStroke)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="314" cy="10" r="4" fill="#E9D5FF"/>
+            </svg>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-badge-pill">Akumulasi</span>
+              <a href="#/portal" class="stat-circle-arrow" aria-label="Lihat Statistik">
+                <i data-lucide="arrow-up-right" width="14" height="14"></i>
+              </a>
+            </div>
+            <div>
+              <div class="stat-number" id="stat-total-visitors">${formatVisitorNumber(analytics.totalVisits)}+</div>
+              <div class="stat-label">Total Kunjungan Portal</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-badge-pill">Ekosistem</span>
+              <a href="#/portal" class="stat-circle-arrow" aria-label="Lihat Modul">
+                <i data-lucide="arrow-up-right" width="14" height="14"></i>
+              </a>
+            </div>
+            <div>
+              <div class="stat-number" id="stat-modules-count">${allApps.length}+</div>
+              <div class="stat-label">Modul & Aplikasi Aktif</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Core Ecosystem Pillars (Bento Grid Style) -->
+    <!-- Core Ecosystem Pillars (SS1 "How I Can Help You" Interactive Violet Cards) -->
     <section class="landing-pillars-section" id="pillars-section" aria-label="Pilar Ekosistem">
-      <div class="pillars-tagline">Arsitektur Terpadu</div>
-      <h2 class="pillars-title">6 Pilar Utama Ekosistem Digital Yiqul</h2>
+      <div class="pillars-header-row">
+        <div>
+          <div class="pillars-tagline">ARSITEKTUR LAYANAN</div>
+          <h2 class="pillars-title">6 Pilar Utama Ekosistem Yiqul</h2>
+        </div>
+        <p class="pillars-subtitle-right">
+          Solusi digital end-to-end untuk operasional akademik, tahfidz, keuangan, dan layanan wali santri.
+        </p>
+      </div>
 
       <div class="pillars-grid">
-        <!-- Pillar 1 -->
-        <div class="pillar-item-card">
-          <div class="pillar-icon-box">
-            <i data-lucide="graduation-cap" width="24" height="24"></i>
+        <!-- Pillar 1 (Featured Vivid Violet Card like SS1) -->
+        <a href="#/portal" class="pillar-item-card pillar-card-featured">
+          <div class="pillar-card-top">
+            <div class="pillar-icon-box">
+              <i data-lucide="graduation-cap" width="22" height="22"></i>
+            </div>
+            <span class="pillar-arrow-circle" aria-hidden="true">
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </span>
           </div>
-          <h3 class="pillar-card-title">Akademik & E-Rapor</h3>
-          <p class="pillar-card-desc">
-            Pengelolaan nilai santri, pencetakan buku rapor digital, kalender akademik, dan portal LMS terintegrasi.
-          </p>
-        </div>
+          <div>
+            <h3 class="pillar-card-title">Akademik & E-Rapor</h3>
+            <p class="pillar-card-desc">
+              Pengelolaan nilai santri, pencetakan buku rapor digital, kalender akademik, dan portal LMS terintegrasi.
+            </p>
+          </div>
+        </a>
 
         <!-- Pillar 2 -->
-        <div class="pillar-item-card">
-          <div class="pillar-icon-box">
-            <i data-lucide="book-open" width="24" height="24"></i>
+        <a href="#/portal" class="pillar-item-card">
+          <div class="pillar-card-top">
+            <div class="pillar-icon-box">
+              <i data-lucide="book-open" width="22" height="22"></i>
+            </div>
+            <span class="pillar-arrow-circle" aria-hidden="true">
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </span>
           </div>
-          <h3 class="pillar-card-title">Tahfidz & Kepesantrenan</h3>
-          <p class="pillar-card-desc">
-            Pencatatan mutaba'ah setoran hafalan Al-Quran, tracking muroja'ah halaqah, dan perizinan santri asrama.
-          </p>
-        </div>
+          <div>
+            <h3 class="pillar-card-title">Tahfidz & Kepesantrenan</h3>
+            <p class="pillar-card-desc">
+              Pencatatan mutaba'ah setoran hafalan Al-Quran, tracking muroja'ah halaqah, dan perizinan santri asrama.
+            </p>
+          </div>
+        </a>
 
         <!-- Pillar 3 -->
-        <div class="pillar-item-card">
-          <div class="pillar-icon-box">
-            <i data-lucide="coins" width="24" height="24"></i>
+        <a href="#/portal" class="pillar-item-card">
+          <div class="pillar-card-top">
+            <div class="pillar-icon-box">
+              <i data-lucide="coins" width="22" height="22"></i>
+            </div>
+            <span class="pillar-arrow-circle" aria-hidden="true">
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </span>
           </div>
-          <h3 class="pillar-card-title">Keuangan & Kasir SPP</h3>
-          <p class="pillar-card-desc">
-            Sistem penagihan syahriyah bulanan, kuitansi pembayaran digital, rekap kasir pondok, dan bot arus kas.
-          </p>
-        </div>
+          <div>
+            <h3 class="pillar-card-title">Keuangan & Kasir SPP</h3>
+            <p class="pillar-card-desc">
+              Sistem penagihan syahriyah bulanan, kuitansi pembayaran digital, rekap kasir pondok, dan bot arus kas.
+            </p>
+          </div>
+        </a>
 
         <!-- Pillar 4 -->
-        <div class="pillar-item-card">
-          <div class="pillar-icon-box">
-            <i data-lucide="users" width="24" height="24"></i>
+        <a href="#/portal" class="pillar-item-card">
+          <div class="pillar-card-top">
+            <div class="pillar-icon-box">
+              <i data-lucide="users" width="22" height="22"></i>
+            </div>
+            <span class="pillar-arrow-circle" aria-hidden="true">
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </span>
           </div>
-          <h3 class="pillar-card-title">SDM & Presensi Asatidz</h3>
-          <p class="pillar-card-desc">
-            Absensi kehadiran rapat, barcode check-in asatidz, manajemen divisi tilawah, dan HRIS kepegawaian.
-          </p>
-        </div>
+          <div>
+            <h3 class="pillar-card-title">SDM & Presensi Asatidz</h3>
+            <p class="pillar-card-desc">
+              Absensi kehadiran rapat, barcode check-in asatidz, manajemen divisi tilawah, dan HRIS kepegawaian.
+            </p>
+          </div>
+        </a>
 
         <!-- Pillar 5 -->
-        <div class="pillar-item-card">
-          <div class="pillar-icon-box">
-            <i data-lucide="building-2" width="24" height="24"></i>
+        <a href="#/portal" class="pillar-item-card">
+          <div class="pillar-card-top">
+            <div class="pillar-icon-box">
+              <i data-lucide="building-2" width="22" height="22"></i>
+            </div>
+            <span class="pillar-arrow-circle" aria-hidden="true">
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </span>
           </div>
-          <h3 class="pillar-card-title">Sarpras & Agrobisnis</h3>
-          <p class="pillar-card-desc">
-            Inventarisasi aset pondok, booking ruang rapat, dan sistem pengelolaan bisnis agrosantri binaan yayasan.
-          </p>
-        </div>
+          <div>
+            <h3 class="pillar-card-title">Sarpras & Agrobisnis</h3>
+            <p class="pillar-card-desc">
+              Inventarisasi aset pondok, booking ruang rapat, dan sistem pengelolaan bisnis agrosantri binaan yayasan.
+            </p>
+          </div>
+        </a>
 
         <!-- Pillar 6 -->
-        <div class="pillar-item-card">
-          <div class="pillar-icon-box">
-            <i data-lucide="heart-handshake" width="24" height="24"></i>
+        <a href="#/portal" class="pillar-item-card">
+          <div class="pillar-card-top">
+            <div class="pillar-icon-box">
+              <i data-lucide="heart-handshake" width="22" height="22"></i>
+            </div>
+            <span class="pillar-arrow-circle" aria-hidden="true">
+              <i data-lucide="arrow-right" width="14" height="14"></i>
+            </span>
           </div>
-          <h3 class="pillar-card-title">Layanan Wali & Infaq</h3>
-          <p class="pillar-card-desc">
-            Portal transparan perkembangan santri bagi orang tua, infaq online, dan pendaftaran santri baru (PSB).
-          </p>
-        </div>
+          <div>
+            <h3 class="pillar-card-title">Layanan Wali & SPMB</h3>
+            <p class="pillar-card-desc">
+              Portal transparan perkembangan santri bagi orang tua, infaq online, dan pendaftaran santri baru (SPMB).
+            </p>
+          </div>
+        </a>
       </div>
     </section>
 
-    <!-- Bottom CTA Callout Banner -->
+    <!-- Bottom Glowing CTA Banner (SS1 "Have a Project in Mind?" Style) -->
     <section class="landing-bottom-cta">
       <div class="bottom-cta-banner">
-        <h2 class="bottom-cta-title">Siap Menjelajahi Ekosistem Digital Yiqul?</h2>
-        <p class="bottom-cta-desc">
-          Masuk ke portal sekarang untuk mencari dan menjalankan seluruh sistem operasional dalam 1 klik.
-        </p>
-        <a href="#/portal" class="btn-landing-primary" style="padding: 1rem 2.5rem; font-size: 1.0625rem;">
+        <div class="bottom-cta-left">
+          <div class="bottom-cta-icon" aria-hidden="true">
+            <i data-lucide="send" width="24" height="24"></i>
+          </div>
+          <div>
+            <h2 class="bottom-cta-title">Siap Menjelajahi Ekosistem Digital Yiqul?</h2>
+            <p class="bottom-cta-desc">
+              Masuk ke portal launcher sekarang untuk mencari dan membuka seluruh layanan dalam 1 klik.
+            </p>
+          </div>
+        </div>
+        <a href="#/portal" class="btn-landing-primary" style="padding: 0.9rem 2rem; white-space: nowrap;">
           <span>Buka Portal Sekarang</span>
-          <i data-lucide="arrow-right" width="20" height="20"></i>
+          <i data-lucide="arrow-right" width="18" height="18"></i>
         </a>
       </div>
     </section>
 
     <!-- Landing Footer -->
-    <footer style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 3rem 1rem; text-align: center; color: #64748B; font-size: 0.8125rem;">
-      <div class="yiqul-container" style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
-        <p style="color: #CBD5E1; font-weight: 700; font-size: 0.9375rem;">
+    <footer style="border-top: 1px solid rgba(139, 92, 246, 0.16); padding: 2.5rem 1rem; text-align: center; color: #7C7499; font-size: 0.8125rem;">
+      <div class="yiqul-container" style="display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
+        <p style="color: #E2DCF5; font-weight: 700; font-size: 0.9375rem;">
           ${escapeHtml(branding.portalTitle || 'PORTAL YIQUL')} • ${escapeHtml(branding.organizationName || 'Yayasan Islam Qudwatul Ummah')}
         </p>
         <p>© 2026 Yayasan Islam Qudwatul Ummah Lebak - Banten. Seluruh Hak Cipta Dilindungi.</p>
-        <p>Bantuan Teknis IT: <a href="mailto:it-support@qudwatulummah.sch.id" style="color: #34D399; text-decoration: none;">it-support@qudwatulummah.sch.id</a></p>
+        <p>Bantuan Teknis IT: <a href="mailto:it-busdigit.2@gmail.com" style="color: #C084FC; text-decoration: none; font-weight: 600;">it-busdigit.2@gmail.com</a></p>
       </div>
     </footer>
   `;

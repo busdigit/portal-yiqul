@@ -1,9 +1,9 @@
 /**
- * COMPONENT: LANDING PAGE HERO SECTION (TECHWITPRO STYLE)
+ * COMPONENT: LANDING PAGE HERO SECTION (OBSIDIAN ROYAL VIOLET — SS1 STYLE)
  * Portal Yiqul - Unified Digital Ecosystem Launcher
  * 
- * Menampilkan Floating Pill Navbar, Trust Badges, Headline Bold Sans + Serif Italic,
- * Hero CTA, dan 3D Browser Mockup Showcase interaktif.
+ * Menampilkan Floating Pill Navbar, Status Pill, Headline Bold Sans + Lavender Italic,
+ * Hero CTA, Inline Mini Stats, 3D Browser Showcase, dan 7-Jenjang Trust Strip.
  */
 
 import { getBranding, getAllApps } from '../services/storage.js';
@@ -70,11 +70,11 @@ export function renderLandingHero() {
   const directLogo = branding.logoUrl ? convertGoogleDriveToDirectLink(branding.logoUrl) : '';
 
   container.innerHTML = `
-    <!-- Ambient Background Glows -->
+    <!-- Ambient Neon Violet Glows -->
     <div class="landing-glow-1" aria-hidden="true"></div>
     <div class="landing-glow-2" aria-hidden="true"></div>
 
-    <!-- Floating Pill Navigation Bar (Techwitpro Header Style) -->
+    <!-- Floating Pill Navigation Bar (SS1 Sleek Glass Header) -->
     <div class="floating-navbar-wrapper">
       <nav class="floating-pill-nav" aria-label="Navigasi Landing Page">
         <a href="#/" class="landing-brand">
@@ -87,48 +87,51 @@ export function renderLandingHero() {
               </svg>
             `}
           </div>
-          <span class="landing-brand-title">${escapeHtml(branding.portalTitle || 'PORTAL YIQUL')}</span>
+          <div class="landing-brand-meta">
+            <span class="landing-brand-title">${escapeHtml(branding.portalTitle || 'PORTAL YIQUL')}</span>
+            <span class="landing-brand-sub">Unified Digital Ecosystem</span>
+          </div>
         </a>
 
-        <!-- Center Nav Links -->
+        <!-- Center Minimalist Nav Links -->
         <ul class="landing-nav-links">
-          <li><a href="#/" class="landing-nav-link">Beranda</a></li>
-          <li><a href="#pillars-section" class="landing-nav-link">Layanan & Modul</a></li>
-          <li><a href="#showcase-section" class="landing-nav-link">Ekosistem Apps</a></li>
-          <li><a href="#stats-section" class="landing-nav-link">Statistik</a></li>
+          <li><a href="#/" class="landing-nav-link active">Beranda</a></li>
+          <li><a href="#stats-section" class="landing-nav-link">Tentang</a></li>
+          <li><a href="#pillars-section" class="landing-nav-link">Layanan</a></li>
+          <li><a href="#showcase-section" class="landing-nav-link">Ekosistem</a></li>
         </ul>
 
-        <!-- White Pill Action Button (Techwitpro Style) -->
+        <!-- Electric Violet Pill Action Button -->
         <a href="#/portal" class="btn-white-pill" id="landing-open-portal-btn" aria-label="Buka Portal Ekosistem">
           <span>Masuk Portal</span>
-          <span class="btn-white-pill-arrow" aria-hidden="true">↗</span>
+          <span class="btn-white-pill-arrow" aria-hidden="true">→</span>
         </a>
       </nav>
     </div>
 
     <!-- Hero Content -->
     <header class="landing-hero yiqul-container">
-      <!-- Trust & Review Badges Bar -->
+      <!-- Live Status & Trust Pill Bar (SS1 Style) -->
       <div class="trust-badges-bar">
         <div class="trust-item">
-          <span class="trust-stars" aria-label="Rating 5 bintang">★★★★★</span>
-          <span>Google Review 5.0</span>
+          <span class="trust-status-dot" aria-hidden="true"></span>
+          <span>Ekosistem Aktif 24/7</span>
         </div>
         <span class="trust-item-divider" aria-hidden="true"></span>
         <div class="trust-item">
-          <i data-lucide="award" width="14" height="14" style="color: #34D399;"></i>
+          <span class="trust-stars" aria-label="Rating 5 bintang">★★★★★</span>
           <span>Akreditasi A Unggul</span>
         </div>
         <span class="trust-item-divider" aria-hidden="true"></span>
         <div class="trust-item">
-          <i data-lucide="layers" width="14" height="14" style="color: #60A5FA;"></i>
+          <i data-lucide="layers" width="14" height="14" style="color: #C084FC;"></i>
           <span>${allApps.length}+ Sistem Terintegrasi</span>
         </div>
       </div>
 
-      <!-- Main Split Headline (Sans + Serif Italic Accent) -->
+      <!-- Main Split Headline (Crisp White Sans + Lavender Violet Italic Accent) -->
       <h1 class="landing-headline">
-        Pusat Komando & Portal Navigasi Digital<br>
+        Pusat Komando & Portal Navigasi<br>
         <span class="headline-serif-italic">
           <span id="hero-typewriter-text" class="typewriter-text">${escapeHtml(orgName)}</span><span class="typewriter-cursor" aria-hidden="true">|</span>
         </span>
@@ -136,11 +139,11 @@ export function renderLandingHero() {
 
       <!-- Subtitle Description -->
       <p class="landing-subheadline">
-        Satu gerbang terpadu untuk mengakses seluruh sistem akademik, setoran mutaba'ah tahfidz, 
-        billing kasir & SPP, administrasi HRIS asatidz, hingga portal wali santri secara cepat, aman, dan instan.
+        Satu gerbang minimalis dan terpadu untuk mengakses seluruh sistem akademik, mutaba'ah tahfidz,
+        billing kasir & SPP, HRIS asatidz, hingga portal wali santri secara cepat, aman, dan responsif.
       </p>
 
-      <!-- Action CTA Buttons -->
+      <!-- Action CTA Pills -->
       <div class="landing-hero-cta">
         <a href="#/portal" class="btn-landing-primary" id="hero-enter-portal-btn">
           <span>Buka Portal Ekosistem</span>
@@ -152,7 +155,38 @@ export function renderLandingHero() {
         </a>
       </div>
 
-      <!-- Interactive 3D Browser Mockup Showcase -->
+      <!-- Compact Inline Hero Metrics Row (SS1 Signature) -->
+      <div class="hero-inline-metrics">
+        <div class="hero-metric-item">
+          <div class="hero-metric-icon" aria-hidden="true">
+            <i data-lucide="cpu" width="18" height="18"></i>
+          </div>
+          <div>
+            <div class="hero-metric-val">${allApps.length}+</div>
+            <div class="hero-metric-lbl">Sistem Terhubung</div>
+          </div>
+        </div>
+        <div class="hero-metric-item">
+          <div class="hero-metric-icon" aria-hidden="true">
+            <i data-lucide="graduation-cap" width="18" height="18"></i>
+          </div>
+          <div>
+            <div class="hero-metric-val">7 Jenjang</div>
+            <div class="hero-metric-lbl">Day Care s.d SMAT</div>
+          </div>
+        </div>
+        <div class="hero-metric-item">
+          <div class="hero-metric-icon" aria-hidden="true">
+            <i data-lucide="shield-check" width="18" height="18"></i>
+          </div>
+          <div>
+            <div class="hero-metric-val">99.9%</div>
+            <div class="hero-metric-lbl">Akses Aman & Cepat</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Browser Mockup Showcase with Neon Violet Aura -->
       <div class="showcase-browser-wrapper" id="showcase-section">
         <div class="showcase-browser-frame">
           <!-- Browser Header Bar -->
@@ -163,53 +197,67 @@ export function renderLandingHero() {
               <span class="browser-dot green"></span>
             </div>
             <div class="browser-address-bar">
-              <i data-lucide="lock" width="12" height="12"></i>
+              <i data-lucide="lock" width="12" height="12" style="color: #C084FC;"></i>
               <span>https://portal.qudwatulummah.sch.id/launcher</span>
             </div>
-            <a href="#/portal" style="font-size: 0.75rem; color: #34D399; text-decoration: none; font-weight: 600;">
+            <a href="#/portal" style="font-size: 0.75rem; color: #C084FC; text-decoration: none; font-weight: 600; white-space: nowrap;">
               Layar Penuh ↗
             </a>
           </div>
 
           <!-- Inside Preview Bento Grid -->
           <div class="browser-inner-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem; text-align: left;">
               <div>
-                <span style="font-size: 0.75rem; color: #10B981; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Preview Langsung</span>
-                <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF;">Katalog Aplikasi Siap Buka</h3>
+                <span style="font-size: 0.72rem; color: #C084FC; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;">Featured Ecosystem</span>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin-top: 0.15rem;">Katalog Aplikasi Siap Buka</h3>
               </div>
-              <a href="#/portal" class="btn-white-pill" style="font-size: 0.75rem; padding: 0.4rem 1rem;">
+              <a href="#/portal" class="btn-white-pill" style="font-size: 0.75rem; padding: 0.42rem 1rem;">
                 Buka Semua (${allApps.length}) ↗
               </a>
             </div>
 
             <div class="preview-grid-cards">
               ${previewApps.map(app => `
-                <div class="preview-mini-card">
+                <a href="#/portal" class="preview-mini-card">
                   <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <div style="width: 2.5rem; height: 2.5rem; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #34D399; display: flex; align-items: center; justify-content: center;">
-                      ${app.customIconUrl ? `<img src="${app.customIconUrl}" alt="${app.title}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />` : `<i data-lucide="${app.iconName || 'Globe'}" width="18" height="18"></i>`}
+                    <div class="preview-card-icon-box">
+                      ${app.customIconUrl ? `<img src="${escapeHtml(convertGoogleDriveToDirectLink(app.customIconUrl))}" alt="${escapeHtml(app.title)}" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;" />` : `<i data-lucide="${escapeHtml(app.iconName || 'Globe')}" width="18" height="18"></i>`}
                     </div>
-                    <span style="font-size: 0.6875rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 999px; background: rgba(16, 185, 129, 0.2); color: #6EE7B7;">
-                      🟢 Aktif
+                    <span style="font-size: 0.6875rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.3); color: #4ADE80;">
+                      ● Aktif
                     </span>
                   </div>
                   <div>
-                    <h4 style="font-size: 0.9375rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.25rem;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #FFFFFF; margin-bottom: 0.25rem;">
                       ${escapeHtml(app.title)}
                     </h4>
-                    <p style="font-size: 0.75rem; color: #94A3B8; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                    <p style="font-size: 0.75rem; color: #A49DBE; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
                       ${escapeHtml(app.shortDescription || '')}
                     </p>
                   </div>
-                  <a href="#/portal" style="display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-weight: 600; color: #34D399; text-decoration: none; padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                  <div style="display: inline-flex; align-items: center; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: #C084FC; padding-top: 0.6rem; border-top: 1px solid rgba(139, 92, 246, 0.18);">
                     <span>Akses di Portal</span>
-                    <i data-lucide="chevron-right" width="14" height="14"></i>
-                  </a>
-                </div>
+                    <i data-lucide="arrow-up-right" width="15" height="15"></i>
+                  </div>
+                </a>
               `).join('')}
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- 7-Unit Education Trust Strip (SS1 "Trusted by Global Brands" Style) -->
+      <div class="landing-trust-strip" aria-label="Unit Pendidikan Terpadu Al-Qudwah">
+        <span class="trust-strip-label">Unit Pendidikan Terpadu</span>
+        <div class="trust-strip-logos">
+          <span class="trust-unit-chip"><i data-lucide="sparkles" width="14" height="14"></i> Day Care</span>
+          <span class="trust-unit-chip"><i data-lucide="smile" width="14" height="14"></i> Play Group</span>
+          <span class="trust-unit-chip"><i data-lucide="book-heart" width="14" height="14"></i> RAT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="palette" width="14" height="14"></i> TKT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="book-open" width="14" height="14"></i> SDT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="graduation-cap" width="14" height="14"></i> SMPT Al-Qudwah</span>
+          <span class="trust-unit-chip"><i data-lucide="award" width="14" height="14"></i> SMAT Al-Qudwah</span>
         </div>
       </div>
     </header>

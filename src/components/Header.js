@@ -235,10 +235,9 @@ export function initThemeToggle() {
   const themeIcon = document.getElementById('theme-icon');
   const htmlEl = document.documentElement;
 
-  // Baca tema tersimpan atau ikuti preferensi sistem
+  // Baca tema tersimpan (default Obsidian Dark Mode bergaya SS1; tetap bisa toggle ke Light Mode)
   const savedTheme = getSavedTheme();
-  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
+  const isDark = savedTheme ? savedTheme === 'dark' : true;
 
   if (isDark) {
     htmlEl.classList.add('dark');
