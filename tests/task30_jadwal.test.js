@@ -85,4 +85,12 @@ assert.ok(indexHtml.includes('data-tab="schedules"'), 'index.html harus memuat t
 assert.ok(indexHtml.includes('id="spmb-modal"'), 'index.html harus memuat #spmb-modal');
 console.log('✅ Test 6 Passed: Antarmuka modal jadwal & tab admin 7 terintegrasi rapi di HTML.');
 
+// Test 7: Verifikasi Ekspor Komponen JadwalModal
+console.log('[Test 7] Verifikasi Ekspor Komponen JadwalModal...');
+const jadwalModule = await import('../src/components/JadwalModal.js');
+assert.strictEqual(typeof jadwalModule.initJadwalModal, 'function', 'initJadwalModal harus diekspor sebagai fungsi');
+assert.strictEqual(typeof jadwalModule.openJadwalModal, 'function', 'openJadwalModal harus diekspor sebagai fungsi');
+assert.strictEqual(typeof jadwalModule.closeJadwalModal, 'function', 'closeJadwalModal harus diekspor sebagai fungsi');
+console.log('✅ Test 7 Passed: Semua fungsi JadwalModal (initJadwalModal, openJadwalModal, closeJadwalModal) ter-ekspor dengan sempurna.');
+
 console.log('--- ALL TASK-30 JADWAL TESTS PASSED SUCCESSFULLY! ---');

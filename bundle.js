@@ -5670,6 +5670,35 @@ function renderJadwalModalContent() {
   }
 }
 
+/**
+ * Inisialisasi event listener global modal Jadwal & Agenda Kegiatan
+ */
+function initJadwalModal() {
+  const modal = document.getElementById('jadwal-modal');
+  if (modal && !modal.__hasBackdropListener) {
+    modal.__hasBackdropListener = true;
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeJadwalModal();
+      }
+    });
+  }
+
+  // Tangkap event global pemicu modal Jadwal
+  if (typeof window !== 'undefined') {
+    window.addEventListener('yiqul:open-jadwal', (e) => {
+      const category = (e && e.detail && e.detail.category) || 'all';
+      openJadwalModal(category);
+    });
+
+    // Expose ke window untuk akses global / inline action
+    window.openJadwalModal = openJadwalModal;
+    window.closeJadwalModal = closeJadwalModal;
+    window.initJadwalModal = initJadwalModal;
+  }
+}
+
+
 
 /* --- MODULE: src/components/FileUploader.js --- */
 /**
