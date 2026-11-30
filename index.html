@@ -22,7 +22,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg">
 
   <!-- Stylesheet (Root Bundle + Modular Fallback) -->
-  <link rel="stylesheet" href="./bundle.css?v=15">
+  <link rel="stylesheet" href="./bundle.css?v=16">
   <link rel="stylesheet" href="src/styles/style.css">
   <link rel="stylesheet" href="src/styles/landing.css">
 
@@ -75,10 +75,11 @@
             <i data-lucide="moon" id="theme-icon" aria-hidden="true"></i>
           </button>
 
-          <!-- Admin Dynamic Link & Control Panel Button -->
-          <button id="open-admin-btn" class="btn-primary btn-admin-header" aria-label="Buka Panel Pengaturan Admin" title="Buka Panel Admin">
-            <i data-lucide="shield" aria-hidden="true"></i>
-            <span class="btn-label-desktop">Panel Admin</span>
+          <!-- Admin Dynamic Link & Control Panel Button (Protected with Padlock) -->
+          <button id="open-admin-btn" class="btn-primary btn-admin-header is-locked" aria-label="Buka Panel Pengaturan Admin (Terkunci)" title="Panel Admin (Digembok PIN Khusus Administrator)">
+            <i data-lucide="lock" id="admin-header-lock-icon" aria-hidden="true"></i>
+            <span class="btn-label-desktop" id="admin-header-label">Panel Admin</span>
+            <span class="admin-lock-badge" id="admin-header-lock-badge" title="Status Terkunci">🔒</span>
           </button>
         </div>
       </div>
@@ -220,8 +221,13 @@
     <div class="modal-container admin-auth-box" style="max-width: 450px; height: auto; max-height: 92vh;">
       <div class="modal-header">
         <div class="modal-title-group">
-          <i data-lucide="lock" width="20" height="20" style="color: var(--color-primary-600);"></i>
-          <span class="modal-title" id="admin-auth-modal-title">Akses Administrator</span>
+          <div class="admin-lock-icon-halo" style="width: 2rem; height: 2rem; border-radius: 8px; background: rgba(245, 158, 11, 0.15); display: inline-flex; align-items: center; justify-content: center; color: #F59E0B; margin-right: 0.5rem;" aria-hidden="true">
+            <i data-lucide="lock" width="18" height="18"></i>
+          </div>
+          <div>
+            <span class="modal-title" id="admin-auth-modal-title" style="font-weight: 800; letter-spacing: -0.01em;">Akses Panel Admin Digembok</span>
+            <span style="font-size: 0.6875rem; color: #F59E0B; font-weight: 600; display: block;">Area Terbatas • Khusus Administrator Resmi</span>
+          </div>
         </div>
         <button id="close-auth-modal-btn" class="btn-icon" aria-label="Tutup">
           <i data-lucide="x" width="18" height="18"></i>
@@ -230,9 +236,12 @@
       <div class="admin-auth-body" style="padding: 1.5rem; overflow-y: auto; max-height: calc(92vh - 3.75rem);">
         <!-- VIEW 1: LOGIN PIN -->
         <div id="admin-login-view">
-          <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
-            Masukkan PIN Administrator untuk membuka pengaturan logo, link aplikasi, upload banner promo, dan dokumen Google Drive.
-          </p>
+          <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 0.75rem 0.875rem; margin-bottom: 1.125rem; display: flex; gap: 0.65rem; align-items: flex-start;">
+            <i data-lucide="shield-alert" width="18" height="18" style="color: #F59E0B; flex-shrink: 0; margin-top: 0.1rem;"></i>
+            <p style="font-size: 0.78125rem; color: var(--text-secondary); line-height: 1.45; margin: 0;">
+              Panel ini <strong>digembok</strong> demi keamanan sistem. Hanya <strong>Administrator Yayasan</strong> yang diizinkan masuk. Pengguna umum & santri dilarang mengakses.
+            </p>
+          </div>
           <form id="admin-auth-form">
             <div class="form-group" style="margin-bottom: 0.875rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.375rem; gap: 0.5rem; flex-wrap: wrap;">
@@ -431,9 +440,15 @@
             </span>
           </div>
         </div>
-        <button id="close-admin-panel-btn" class="btn-icon" aria-label="Tutup Panel Admin">
-          <i data-lucide="x" width="20" height="20"></i>
-        </button>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button type="button" id="btn-admin-quick-lock" class="btn-quick-lock-panel" title="Kunci Kembali Panel Administrator (Logout)">
+            <i data-lucide="lock" width="14" height="14"></i>
+            <span class="btn-label-desktop">Kunci Panel</span>
+          </button>
+          <button id="close-admin-panel-btn" class="btn-icon" aria-label="Tutup Panel Admin">
+            <i data-lucide="x" width="20" height="20"></i>
+          </button>
+        </div>
       </div>
 
       <!-- 5-Tab Navigation Ribbon -->
@@ -492,7 +507,7 @@
   </div> <!-- End of #portal-view-container -->
 
   <!-- Main JavaScript App (Root Bundle + Modular Fallback) -->
-  <script src="./bundle.js?v=15" defer></script>
+  <script src="./bundle.js?v=16" defer></script>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>

@@ -26,7 +26,8 @@ const testFiles = [
   'tests/task28_animation.test.js',
   'tests/task29_spmb.test.js',
   'tests/task30_jadwal.test.js',
-  'tests/task31_pin_recovery.test.js'
+  'tests/task31_pin_recovery.test.js',
+  'tests/task32_admin_lock.test.js'
 ];
 
 let totalPassed = 0;

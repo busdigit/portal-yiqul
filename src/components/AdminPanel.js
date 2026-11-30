@@ -245,6 +245,8 @@ export function closeAdminPanel() {
     panelBackdrop.classList.remove('open');
     panelBackdrop.setAttribute('aria-hidden', 'true');
   }
+  // Auto-lock status admin saat jendela panel ditutup demi keamanan maksimal
+  logoutAdmin();
 }
 
 /**
@@ -2082,7 +2084,11 @@ export function initAdminPanel() {
     });
   }
 
-  // Tutup Panel
+  // Tutup Panel & Kunci Cepat
+  const quickLockBtn = document.getElementById('btn-admin-quick-lock');
+  if (quickLockBtn) {
+    quickLockBtn.addEventListener('click', closeAdminPanel);
+  }
   if (closePanelBtn) closePanelBtn.addEventListener('click', closeAdminPanel);
   if (panelBackdrop) {
     panelBackdrop.addEventListener('click', (e) => {

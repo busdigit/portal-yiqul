@@ -2802,17 +2802,39 @@ function resetSchedules() {
 }
 
 /* ==========================================================================
-   ROLE & AUTHENTICATION MANAGEMENT
+   ROLE & AUTHENTICATION MANAGEMENT (SESSION-FIRST & SECURE LOCKOUT)
    ========================================================================== */
 
+let currentSessionRole = 'guest';
+
 function getCurrentRole() {
-  return getStorageItem(STORAGE_KEY_ROLE) || 'guest';
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    try {
+      const sessionRole = window.sessionStorage.getItem(STORAGE_KEY_ROLE);
+      if (sessionRole) return sessionRole;
+    } catch (_) {}
+  }
+  return currentSessionRole || 'guest';
 }
 
 function setCurrentRole(role) {
   const validRoles = ['guest', 'asatidz', 'admin', 'superadmin'];
   const safeRole = validRoles.includes(role) ? role : 'guest';
-  setStorageItem(STORAGE_KEY_ROLE, safeRole);
+  currentSessionRole = safeRole;
+
+  if (typeof window !== 'undefined') {
+    try {
+      if (safeRole === 'guest') {
+        if (window.sessionStorage) window.sessionStorage.removeItem(STORAGE_KEY_ROLE);
+        if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY_ROLE);
+      } else {
+        if (window.sessionStorage) window.sessionStorage.setItem(STORAGE_KEY_ROLE, safeRole);
+      }
+    } catch (_) {}
+  } else {
+    setStorageItem(STORAGE_KEY_ROLE, safeRole);
+  }
+
   dispatchRegistryEvent('yiqul:role-changed', { role: safeRole });
   return safeRole;
 }
@@ -2851,8 +2873,18 @@ function isAdminLoggedIn() {
 
 function logoutAdmin() {
   setCurrentRole('guest');
-  logSecurityEvent('LOGOUT_ADMIN', 'INFO', 'Sesi Administrator berhasil ditutup.');
+  if (typeof window !== 'undefined') {
+    try {
+      if (window.sessionStorage) window.sessionStorage.removeItem(STORAGE_KEY_ROLE);
+      if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY_ROLE);
+    } catch (_) {}
+  }
+  logSecurityEvent('LOGOUT_ADMIN', 'INFO', 'Sesi Administrator berhasil digembok dan ditutup.');
   return true;
+}
+
+function lockAdminPanel() {
+  return logoutAdmin();
 }
 
 // Re-export fungsi keamanan terintegrasi
@@ -3678,6 +3710,42 @@ function initThemeToggle() {
 }
 
 /**
+ * Perbarui tampilan visual tombol Panel Admin di Navbar sesuai status login gembok
+ */
+function updateAdminHeaderButtonState() {
+  const openBtn = document.getElementById('open-admin-btn');
+  const lockIcon = document.getElementById('admin-header-lock-icon');
+  const badgeEl = document.getElementById('admin-header-lock-badge');
+  if (!openBtn) return;
+
+  const loggedIn = isAdminLoggedIn();
+
+  if (loggedIn) {
+    openBtn.classList.remove('is-locked');
+    openBtn.classList.add('is-unlocked');
+    openBtn.setAttribute('title', 'Panel Admin Terbuka (Aktif) - Klik untuk Buka Pengaturan');
+    if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
+    if (badgeEl) {
+      badgeEl.textContent = '🔓';
+      badgeEl.setAttribute('title', 'Status: Terbuka');
+    }
+  } else {
+    openBtn.classList.remove('is-unlocked');
+    openBtn.classList.add('is-locked');
+    openBtn.setAttribute('title', 'Panel Admin (Digembok PIN Khusus Administrator)');
+    if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
+    if (badgeEl) {
+      badgeEl.textContent = '🔒';
+      badgeEl.setAttribute('title', 'Status: Terkunci');
+    }
+  }
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+/**
  * Inisialisasi seluruh komponen Header
  */
 function initHeader() {
@@ -3686,8 +3754,9 @@ function initHeader() {
   initThemeToggle();
   renderAnnouncement();
   initPortalHeroTypewriter();
+  updateAdminHeaderButtonState();
 
-  // Dengarkan perubahan pengumuman & branding dari admin
+  // Dengarkan perubahan pengumuman, branding, & role status dari admin
   if (typeof window !== 'undefined') {
     window.addEventListener('yiqul:announcement-changed', () => {
       renderAnnouncement();
@@ -3696,6 +3765,10 @@ function initHeader() {
     window.addEventListener('yiqul:branding-changed', () => {
       renderBranding();
       initPortalHeroTypewriter();
+    });
+
+    window.addEventListener('yiqul:role-changed', () => {
+      updateAdminHeaderButtonState();
     });
   }
 }
@@ -6097,6 +6170,8 @@ function closeAdminPanel() {
     panelBackdrop.classList.remove('open');
     panelBackdrop.setAttribute('aria-hidden', 'true');
   }
+  // Auto-lock status admin saat jendela panel ditutup demi keamanan maksimal
+  logoutAdmin();
 }
 
 /**
@@ -7934,7 +8009,11 @@ function initAdminPanel() {
     });
   }
 
-  // Tutup Panel
+  // Tutup Panel & Kunci Cepat
+  const quickLockBtn = document.getElementById('btn-admin-quick-lock');
+  if (quickLockBtn) {
+    quickLockBtn.addEventListener('click', closeAdminPanel);
+  }
   if (closePanelBtn) closePanelBtn.addEventListener('click', closeAdminPanel);
   if (panelBackdrop) {
     panelBackdrop.addEventListener('click', (e) => {

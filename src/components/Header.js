@@ -6,7 +6,7 @@
  * banner pengumuman dinamis, serta toggle mode gelap/terang.
  */
 
-import { getAnnouncement, getSavedTheme, saveTheme, getBranding } from '../services/storage.js';
+import { getAnnouncement, getSavedTheme, saveTheme, getBranding, isAdminLoggedIn } from '../services/storage.js';
 import { escapeHtml } from '../services/sanitizer.js';
 import { convertGoogleDriveToDirectLink } from '../services/uploader.js';
 
@@ -267,6 +267,42 @@ export function initThemeToggle() {
 }
 
 /**
+ * Perbarui tampilan visual tombol Panel Admin di Navbar sesuai status login gembok
+ */
+export function updateAdminHeaderButtonState() {
+  const openBtn = document.getElementById('open-admin-btn');
+  const lockIcon = document.getElementById('admin-header-lock-icon');
+  const badgeEl = document.getElementById('admin-header-lock-badge');
+  if (!openBtn) return;
+
+  const loggedIn = isAdminLoggedIn();
+
+  if (loggedIn) {
+    openBtn.classList.remove('is-locked');
+    openBtn.classList.add('is-unlocked');
+    openBtn.setAttribute('title', 'Panel Admin Terbuka (Aktif) - Klik untuk Buka Pengaturan');
+    if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
+    if (badgeEl) {
+      badgeEl.textContent = '🔓';
+      badgeEl.setAttribute('title', 'Status: Terbuka');
+    }
+  } else {
+    openBtn.classList.remove('is-unlocked');
+    openBtn.classList.add('is-locked');
+    openBtn.setAttribute('title', 'Panel Admin (Digembok PIN Khusus Administrator)');
+    if (lockIcon) lockIcon.setAttribute('data-lucide', 'lock');
+    if (badgeEl) {
+      badgeEl.textContent = '🔒';
+      badgeEl.setAttribute('title', 'Status: Terkunci');
+    }
+  }
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+/**
  * Inisialisasi seluruh komponen Header
  */
 export function initHeader() {
@@ -275,8 +311,9 @@ export function initHeader() {
   initThemeToggle();
   renderAnnouncement();
   initPortalHeroTypewriter();
+  updateAdminHeaderButtonState();
 
-  // Dengarkan perubahan pengumuman & branding dari admin
+  // Dengarkan perubahan pengumuman, branding, & role status dari admin
   if (typeof window !== 'undefined') {
     window.addEventListener('yiqul:announcement-changed', () => {
       renderAnnouncement();
@@ -285,6 +322,10 @@ export function initHeader() {
     window.addEventListener('yiqul:branding-changed', () => {
       renderBranding();
       initPortalHeroTypewriter();
+    });
+
+    window.addEventListener('yiqul:role-changed', () => {
+      updateAdminHeaderButtonState();
     });
   }
 }

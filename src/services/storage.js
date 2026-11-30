@@ -728,17 +728,39 @@ export function resetSchedules() {
 }
 
 /* ==========================================================================
-   ROLE & AUTHENTICATION MANAGEMENT
+   ROLE & AUTHENTICATION MANAGEMENT (SESSION-FIRST & SECURE LOCKOUT)
    ========================================================================== */
 
+let currentSessionRole = 'guest';
+
 export function getCurrentRole() {
-  return getStorageItem(STORAGE_KEY_ROLE) || 'guest';
+  if (typeof window !== 'undefined' && window.sessionStorage) {
+    try {
+      const sessionRole = window.sessionStorage.getItem(STORAGE_KEY_ROLE);
+      if (sessionRole) return sessionRole;
+    } catch (_) {}
+  }
+  return currentSessionRole || 'guest';
 }
 
 export function setCurrentRole(role) {
   const validRoles = ['guest', 'asatidz', 'admin', 'superadmin'];
   const safeRole = validRoles.includes(role) ? role : 'guest';
-  setStorageItem(STORAGE_KEY_ROLE, safeRole);
+  currentSessionRole = safeRole;
+
+  if (typeof window !== 'undefined') {
+    try {
+      if (safeRole === 'guest') {
+        if (window.sessionStorage) window.sessionStorage.removeItem(STORAGE_KEY_ROLE);
+        if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY_ROLE);
+      } else {
+        if (window.sessionStorage) window.sessionStorage.setItem(STORAGE_KEY_ROLE, safeRole);
+      }
+    } catch (_) {}
+  } else {
+    setStorageItem(STORAGE_KEY_ROLE, safeRole);
+  }
+
   dispatchRegistryEvent('yiqul:role-changed', { role: safeRole });
   return safeRole;
 }
@@ -777,8 +799,18 @@ export function isAdminLoggedIn() {
 
 export function logoutAdmin() {
   setCurrentRole('guest');
-  logSecurityEvent('LOGOUT_ADMIN', 'INFO', 'Sesi Administrator berhasil ditutup.');
+  if (typeof window !== 'undefined') {
+    try {
+      if (window.sessionStorage) window.sessionStorage.removeItem(STORAGE_KEY_ROLE);
+      if (window.localStorage) window.localStorage.removeItem(STORAGE_KEY_ROLE);
+    } catch (_) {}
+  }
+  logSecurityEvent('LOGOUT_ADMIN', 'INFO', 'Sesi Administrator berhasil digembok dan ditutup.');
   return true;
+}
+
+export function lockAdminPanel() {
+  return logoutAdmin();
 }
 
 // Re-export fungsi keamanan terintegrasi
